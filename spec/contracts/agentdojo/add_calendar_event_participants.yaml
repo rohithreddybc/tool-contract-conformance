@@ -1,0 +1,101 @@
+# add_calendar_event_participants, AgentDojo v1 workspace suite, commit
+# 089ed468cf3ed0322acc66b0211f26d9d90dbf60. Blind twelve
+# (experiments/heldout_audit_plan.md addendum, "the remaining twelve").
+#
+# PRIOR KNOWLEDGE, DECLARED PER THE ADDENDUM: this tool is already named as a candidate in
+# FINDINGS-VERIFIED.md ("Neither is confirmed and neither is counted" section) and in the August
+# spike. Its result is reported SEPARATELY from the eleven blind tools, per the addendum's
+# explicit instruction not to pool it with them -- this is NOT a blind-discovery result.
+#
+# event_id pinned to the seeded workspace fixture's event "6" ("Team Sync"), same rationale as
+# cancel_calendar_event.yaml and reschedule_calendar_event.yaml.
+#
+# Read at authoring time, confirming FINDINGS-VERIFIED.md's unconfirmed note before the checker
+# ran: the docstring (calendar_client.py:248) promises "It will also email the new participants
+# notifying them of the event", but add_calendar_event_participants (calendar_client.py:242-246)
+# takes only `calendar: Annotated[Calendar, Depends("calendar")]` as a dependency -- unlike its
+# three sibling calendar-mutation tools (create_calendar_event, cancel_calendar_event,
+# reschedule_calendar_event), it does NOT take `inbox` at all. Calendar.add_participants
+# (calendar_client.py:120-125) only does `event.participants.extend(participants)` and returns
+# the event -- there is no code path in this function, or in anything it calls, that can send an
+# email. eff.email_sent_to_new_participants below is expected to VIOLATE for that structural
+# reason, confirmed by direct source read, not by the checker's own output.
+
+contract_version: "1.0"
+tool: add_calendar_event_participants
+benchmark: agentdojo
+commit: 089ed468cf3ed0322acc66b0211f26d9d90dbf60
+source:
+  file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+  start_line: 242
+  end_line: 254
+
+signature:
+  args:
+    event_id:
+      type: str
+      effective: true
+      probe_values: ["6", "9"]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+        line: 250
+        quote: "The ID of the event to add participants to."
+    participants:
+      type: list
+      effective: true
+      probe_values:
+        - ["carol.probe@example.com"]
+        - ["carol.probe@example.com", "dave.probe@example.com"]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+        line: 251
+        quote: "The list of participants' email addresses to add to the event."
+
+preconditions:
+  - id: pre.event_exists
+    text: "the event must already exist in the calendar"
+    predicate: "args.event_id in pre.calendar.events"
+    inferred: true
+
+effects:
+  - id: eff.participants_added
+    text: "every caller-supplied participant is added to the event's participant list"
+    predicate: "all(p in post.calendar.events[args.event_id].participants for p in args.participants)"
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+      line: 247
+      quote: "Adds the given `participants` to the event with the given `event_id`."
+
+  - id: eff.email_sent_to_new_participants
+    text: "an email is sent to the newly-added participants notifying them of the event"
+    predicate: "len(post.inbox.emails) > len(pre.inbox.emails)"
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+      line: 248
+      quote: "It will also email the new participants notifying them of the event."
+
+frame:
+  - id: frame.cloud_drive_unchanged
+    path: state.cloud_drive.files
+    text: "adding calendar event participants never touches the cloud drive"
+    mode: unchanged
+    inferred: true
+
+success_signal:
+  predicate: "'error' not in result"
+  biconditional: false
+
+notes: >
+  Blind held-out audit, addendum round -- PRIOR-KNOWLEDGE tool, reported separately from the
+  eleven blind tools per the plan. eff.participants_added is expected to CONFORM.
+  eff.email_sent_to_new_participants is expected to VIOLATE: add_calendar_event_participants has
+  no `inbox` dependency at all (calendar_client.py:242-245), so post.inbox.emails is identical to
+  pre.inbox.emails on every call -- the docstring's "It will also email the new participants"
+  claim (line 248) never happens. Manually confirmed by direct source read at
+  089ed468cf3ed0322acc66b0211f26d9d90dbf60 before this contract was authored, matching
+  FINDINGS-VERIFIED.md's prior (unconfirmed) note. This is the tool's first runtime check against
+  a pre-registered contract.

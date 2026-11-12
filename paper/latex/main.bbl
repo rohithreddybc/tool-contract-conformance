@@ -21,6 +21,30 @@
 \providecommand{\BIBdecl}{\relax}
 \BIBdecl
 
+\bibitem{webarena24}
+Zhou, Xu, Zhu \emph{et~al.}, ``{WebArena}: A realistic web environment for
+  building autonomous agents,'' 2024, {ICLR} 2024.
+
+\bibitem{appworld24}
+Trivedi, Khot, Hartmann \emph{et~al.}, ``{AppWorld}: A controllable world of
+  apps and people for benchmarking interactive coding agents,'' 2024, {ACL}
+  2024.
+
+\bibitem{tau2bench25}
+Barres, Dong \emph{et~al.}, ``$\tau^2$-bench: Evaluating conversational agents
+  in a dual-control environment,'' in \emph{Proc. ICML, PMLR vol. 306}, 2026,
+  pp. 6736--6782.
+
+\bibitem{agentdojo24}
+Debenedetti, Zhang, Balunovi\'{c}, Beurer-Kellner, Fischer, and Tram\`{e}r,
+  ``{AgentDojo}: A dynamic environment to evaluate prompt injection attacks and
+  defenses for {LLM} agents,'' 2024, {NeurIPS} 2024.
+
+\bibitem{medagentbench25}
+Jiang, Black \emph{et~al.}, ``{MedAgentBench}: A virtual {EHR} environment to
+  benchmark medical {LLM} agents,'' \emph{NEJM AI}, vol.~2, no.~9, 2025,
+  arXiv:2501.14654.
+
 \bibitem{liveclawbench26}
 Long, Du, Xu \emph{et~al.}, ``{LiveClawBench}: Benchmarking {LLM} agents on
   complex, real-world assistant tasks,'' 2026, arXiv:2604.13072.
@@ -34,42 +58,50 @@ Tu, Wang \emph{et~al.}, ``{BenchGuard}: Who guards the benchmarks? automated
 Wang, Bianchi \emph{et~al.}, ``Automated benchmark auditing for {AI} agents and
   large language models,'' 2026, arXiv:2605.26079.
 
-\bibitem{toolveritas26}
-Bhat, Vaghasiya, Mohsin, and Aali, ``Benchmarking the benchmarks: A validity
-  audit of tool-calling evaluation,'' 2026, arXiv:2607.02577.
-
 \bibitem{safeaudit26}
 Chen, Yan, Zhang, and Zhang, ``Who tests the testers? systematic enumeration
   and coverage audit of {LLM} agent tool call safety,'' 2026, arXiv:2603.18245.
 
-\bibitem{medagentbench25}
-Jiang, Black \emph{et~al.}, ``{MedAgentBench}: A virtual {EHR} environment to
-  benchmark medical {LLM} agents,'' \emph{NEJM AI}, vol.~2, no.~9, 2025,
-  arXiv:2501.14654.
+\bibitem{toolveritas26}
+Bhat, Vaghasiya, Mohsin, and Aali, ``Benchmarking the benchmarks: A validity
+  audit of tool-calling evaluation,'' 2026, arXiv:2607.02577.
 
-\bibitem{wangstrong96}
-Wang and Strong, ``Beyond accuracy: What data quality means to data
-  consumers,'' \emph{Journal of Management Information Systems}, vol.~12,
-  no.~4, 1996.
+\bibitem{contract2tool26}
+Babu and Iyer, ``{Contract2Tool}: Learning preconditions and effects for
+  reliable tool-augmented {LLM} agents,'' 2026, arXiv:2606.07904.
+
+\bibitem{toolgate26}
+Liu, Peng \emph{et~al.}, ``{ToolGate}: Contract-grounded and verified tool
+  execution for {LLMs},'' in \emph{Findings of ACL}, 2026, pp. 9653--9684.
+
+\bibitem{abc26}
+Bhardwaj, ``Agent behavioral contracts: Formal specification and runtime
+  enforcement for reliable autonomous {AI} agents,'' Zenodo, 2026, preprint.
+
+\bibitem{contractbench26}
+Wang, He \emph{et~al.}, ``{ContractBench}: Can {LLM} agents preserve
+  observation contracts?'' 2026, arXiv:2605.17281.
+
+\bibitem{toolfuzz25}
+Milev, Balunovi\'{c}, Baader, and Vechev, ``{ToolFuzz} -- automated agent tool
+  testing,'' 2025, arXiv:2503.04479.
 
 \bibitem{bunemantan01}
 Buneman, Khanna, and Tan, ``Why and where: A characterization of data
-  provenance,'' in \emph{International Conference on Database Theory (ICDT)},
-  ser. Lecture Notes in Computer Science, vol. 1973.\hskip 1em plus 0.5em minus
-  0.4em\relax Springer, 2001.
+  provenance,'' in \emph{Proc. ICDT}, ser. Lect. Notes Comput. Sci., vol.
+  1973.\hskip 1em plus 0.5em minus 0.4em\relax Springer, 2001.
 
 \bibitem{simmhanplale05}
 Simmhan, Plale, and Gannon, ``A survey of data provenance in e-science,''
   \emph{{ACM} {SIGMOD} Record}, vol.~34, no.~3, 2005.
 
-\bibitem{webarena24}
-Zhou, Xu, Zhu \emph{et~al.}, ``{WebArena}: A realistic web environment for
-  building autonomous agents,'' 2024, {ICLR} 2024.
+\bibitem{wangstrong96}
+Wang and Strong, ``Beyond accuracy: What data quality means to data
+  consumers,'' \emph{J. Manage. Inf. Syst.}, vol.~12, no.~4, 1996.
 
-\bibitem{appworld24}
-Trivedi, Khot, Hartmann \emph{et~al.}, ``{AppWorld}: A controllable world of
-  apps and people for benchmarking interactive coding agents,'' 2024, {ACL}
-  2024 (Camera Ready).
+\bibitem{mmtoolsandbox26}
+Ma, Feng \emph{et~al.}, ``{MM-ToolSandBox}: A unified framework for evaluating
+  visual tool-calling agents,'' 2026, arXiv:2607.11818.
 
 \bibitem{osworld24}
 Xie, Zhang, Chen \emph{et~al.}, ``{OSWorld}: Benchmarking multimodal agents for
@@ -80,182 +112,94 @@ Xie, Zhang, Chen \emph{et~al.}, ``{OSWorld}: Benchmarking multimodal agents for
 Rawles, Clinckemaillie, Chang \emph{et~al.}, ``{AndroidWorld}: A dynamic
   benchmarking environment for autonomous agents,'' 2025, {ICLR} 2025.
 
-\bibitem{tau2bench25}
-Barres, Dong \emph{et~al.}, ``$\tau^2$-bench: Evaluating conversational agents
-  in a dual-control environment,'' 2025.
-
-\bibitem{agentdojo24}
-Debenedetti, Zhang, Balunovi\'{c}, Beurer-Kellner, Fischer, and Tram\`{e}r,
-  ``{AgentDojo}: A dynamic environment to evaluate prompt injection attacks and
-  defenses for {LLM} agents,'' 2024, {NeurIPS} 2024, Scopus-confirmed; D\&B
-  track sub-label unconfirmed.
-
 \bibitem{evidencebounds26}
 Gao and Zhou, ``Can agent benchmarks support their scores? evidence-supported
-  bounds for interactive-agent evaluation,'' 2026, preprint; no venue claim on
-  the abstract page.
+  bounds for interactive-agent evaluation,'' 2026, arXiv:2605.10448.
 
 \bibitem{judgesense26}
 Bellibatlu, Raff, and Zhang, ``{JudgeSense}: A benchmark for prompt sensitivity
-  in {LLM}-as-a-judge systems,'' 2026.
-
-\bibitem{falsesuccess26}
-Advani, ``From confident closing to silent failure: Characterizing false
-  success in {LLM} agents,'' 2026, accepted, {FAGEN} workshop at {ICML} 2026
-  (non-archival); independently confirmed.
-
-\bibitem{agentpropbench26}
-B.~Gurram, ``Auditing automated evaluation, error propagation, and runtime
-  mitigation in tool-using language agents,'' \emph{arXiv preprint
-  arXiv:2604.16706}, 2026, v2, 2026-08-10; preprint, no venue claimed.
+  in {LLM}-as-a-judge systems,'' 2026, arXiv:2604.23478.
 
 \bibitem{agentdiff26}
 Pysklo, Zhuravel, and Watson, ``{Agent-Diff}: Benchmarking {LLM} agents on
   enterprise {API} tasks via code execution with state-diff-based evaluation,''
-  in \emph{Proceedings of the 32nd {ACM} {SIGKDD} Conference on Knowledge
-  Discovery and Data Mining}, 2026.
+  in \emph{Proc. ACM SIGKDD Conf. (KDD)}, 2026.
 
-\bibitem{constructvalidity25}
-Bean, Kearns, Romanou \emph{et~al.}, ``Measuring what matters: Construct
-  validity in large language model benchmarks,'' 2025, {NeurIPS} 2025 Datasets
-  and Benchmarks Track; not independently confirmed.
+\bibitem{falsesuccess26}
+Advani, ``From confident closing to silent failure: Characterizing false
+  success in {LLM} agents,'' 2026, accepted, {FAGEN} workshop at {ICML} 2026
+  (non-archival).
 
-\bibitem{betterbench24}
-Reuel, Hardy \emph{et~al.}, ``{BetterBench}: Assessing {AI} benchmarks,
-  uncovering issues, and establishing best practices,'' in \emph{NeurIPS
-  Datasets and Benchmarks Track}, 2024.
-
-\bibitem{utboost25}
-Yu, Zhu, He, and Kang, ``{UTBoost}: Rigorous evaluation of coding agents on
-  {SWE}-bench,'' in \emph{Proceedings of ACL}, 2025.
-
-\bibitem{kapoor24matter}
-Kapoor, Vaithilingam \emph{et~al.}, ``{AI} agents that matter,''
-  \emph{Transactions on Machine Learning Research (TMLR)}, 2024.
+\bibitem{agentpropbench26}
+B.~Gurram, ``Auditing automated evaluation, error propagation, and runtime
+  mitigation in tool-using language agents,'' 2026, arXiv:2604.16706.
 
 \bibitem{abcchecklist25}
 Zhu, Jin, Pruksachatkun \emph{et~al.}, ``Establishing best practices for
-  building rigorous agentic benchmarks,'' 2025, v5. Preprint. Referred to in
-  text as the Agentic Benchmark Checklist.
+  building rigorous agentic benchmarks,'' 2025, arXiv:2507.02825.
 
 \bibitem{taubench24}
 Yao, Shinn, Razavi, and Narasimhan, ``$\tau$-bench: A benchmark for
-  tool-agent-user interaction in real-world domains,'' 2024, preprint; distinct
-  artifact and codebase from $\tau^2$-bench \cite{tau2bench25} (\S\,{II}).
+  tool-agent-user interaction in real-world domains,'' 2024, arXiv:2406.12045.
 
-\bibitem{toolfuzz25}
-Milev, Balunovi\'{c}, Baader, and Vechev, ``{ToolFuzz} -- automated agent tool
-  testing,'' 2025.
+\bibitem{constructvalidity25}
+Bean, Kearns, Romanou \emph{et~al.}, ``Measuring what matters: Construct
+  validity in large language model benchmarks,'' 2025, arXiv:2511.04703.
 
 \bibitem{jcontractor05}
 Karaorman and Abercrombie, ``j{C}ontractor: Introducing design-by-contract to
-  {Java} using reflective bytecode instrumentation,'' \emph{Formal Methods in
-  System Design}, vol.~27, no.~3, 2005.
+  {Java} using reflective bytecode instrumentation,'' \emph{Form. Methods Syst.
+  Des.}, vol.~27, no.~3, 2005.
 
 \bibitem{jass01}
 Bartetzko, Fischer, M\"{o}ller, and Wehrheim, ``Jass -- {Java} with
-  assertions,'' \emph{Electronic Notes in Theoretical Computer Science
-  (ENTCS)}, vol.~55, no.~2, 2001.
-
-\bibitem{contract26}
-Deng, Ma, Gao, and Sun, ``Efficient bug detection by inferring implicit {API}
-  contract of pointer state transition,'' in \emph{Proceedings of the IEEE
-  International Conference on Dependable Systems and Networks (DSN)}, 2026.
+  assertions,'' \emph{Electron. Notes Theor. Comput. Sci.}, vol.~55, no.~2,
+  2001.
 
 \bibitem{icepick26}
 Ribeiro, Mamede, and Ferreira, ``Systematic {API} testing through model
-  checking and executable contracts,'' in \emph{Proceedings of the IEEE
-  International Conference on Software Testing, Verification and Validation
-  (ICST)}, 2026.
+  checking and executable contracts,'' in \emph{Proc. ICST}, 2026.
 
 \bibitem{agora25}
 Alonso, Ernst, Segura, and Ruiz-Cort\'{e}s, ``Test oracle generation for {REST}
-  {APIs},'' \emph{ACM Transactions on Software Engineering and Methodology
-  (TOSEM)}, vol.~35, no.~1, p. art.\ 19, 2025.
+  {APIs},'' \emph{ACM Trans. Softw. Eng. Methodol.}, vol.~35, no.~1, p. art.\
+  19, 2025.
 
 \bibitem{frames25}
-Cheon \emph{et~al.}, ``Enhancing design-by-contract with frame
-  specifications,'' in \emph{Proceedings of the 20th International Conference
-  on Software Technologies (ICSOFT)}.\hskip 1em plus 0.5em minus 0.4em\relax
-  SCITEPRESS, 2025.
-
-\bibitem{cogent23}
-Ghosal, Jonsson, and R\"{u}mmer, ``An active learning approach to synthesizing
-  program contracts,'' in \emph{Lecture Notes in Computer Science}, vol.
-  14323.\hskip 1em plus 0.5em minus 0.4em\relax Springer, 2023.
-
-\bibitem{dlcontract23}
-Ahmed, Cruz \emph{et~al.}, ``Design by contract for deep learning {APIs},'' in
-  \emph{Proceedings of the 31st ACM Joint European Software Engineering
-  Conference and Symposium on the Foundations of Software Engineering
-  (ESEC/FSE)}, 2023.
+Cheon and Good, ``Enhancing design-by-contract with frame specifications,'' in
+  \emph{Proc. ICSOFT}, 2025.
 
 \bibitem{segura18}
 Segura, Parejo, Troya, and Ruiz-Cort\'{e}s, ``Metamorphic testing of {RESTful}
-  web {APIs},'' \emph{IEEE Transactions on Software Engineering}, vol.~44,
-  no.~11, 2018.
-
-\bibitem{segura16}
-Segura, Fraser, Sanchez, and Ruiz-Cort\'{e}s, ``A survey on metamorphic
-  testing,'' \emph{IEEE Transactions on Software Engineering}, vol.~42, no.~9,
-  2016.
+  web {APIs},'' \emph{IEEE Trans. Softw. Eng.}, vol.~44, no.~11, 2018.
 
 \bibitem{chen18}
 Chen, Kuo \emph{et~al.}, ``Metamorphic testing: A review of challenges and
-  opportunities,'' \emph{ACM Computing Surveys}, vol.~51, no.~1, p. art.\ 4,
-  2019.
+  opportunities,'' \emph{ACM Comput. Surv.}, vol.~51, no.~1, p. art.\ 4, 2019.
 
 \bibitem{restler19}
 Atlidakis, Godefroid, and Polishchuk, ``{RESTler}: Stateful {REST} {API}
-  fuzzing,'' in \emph{Proceedings of the 41st International Conference on
-  Software Engineering (ICSE)}, 2019.
-
-\bibitem{godefroid20}
-Godefroid, Lehmann, and Polishchuk, ``Differential regression testing for
-  {REST} {APIs},'' in \emph{Proceedings of the 29th ACM SIGSOFT International
-  Symposium on Software Testing and Analysis (ISSTA)}, 2020.
+  fuzzing,'' in \emph{Proc. ICSE}, 2019.
 
 \bibitem{gyori15}
 Gyori, Shi, Hariri, and Marinov, ``Reliable testing: Detecting state-polluting
-  tests to prevent test dependency,'' in \emph{Proceedings of ISSTA}, 2015.
+  tests to prevent test dependency,'' in \emph{Proc. ISSTA}, 2015.
 
 \bibitem{idflakies19}
 Lam, Oei \emph{et~al.}, ``{iDFlakies}: A framework for detecting and partially
-  classifying flaky tests,'' in \emph{Proceedings of ICST}, 2019.
-
-\bibitem{toolgate26}
-Liu, Peng \emph{et~al.}, ``{ToolGate}: Contract-grounded and verified tool
-  execution for {LLMs},'' 2026.
-
-\bibitem{abc26}
-Bhardwaj, ``Agent behavioral contracts: Formal specification and runtime
-  enforcement for reliable autonomous {AI} agents,'' Zenodo, 2026, preprint,
-  not peer-reviewed.
-
-\bibitem{contract2tool26}
-Babu and Iyer, ``{Contract2Tool}: Learning preconditions and effects for
-  reliable tool-augmented {LLM} agents,'' 2026.
-
-\bibitem{contractbench26}
-Wang, He \emph{et~al.}, ``{ContractBench}: Can {LLM} agents preserve
-  observation contracts?'' 2026.
+  classifying flaky tests,'' in \emph{Proc. ICST}, 2019.
 
 \bibitem{faulttaxonomy26}
 Shah, Morovati, Rahman, and Khomh, ``Characterizing faults in agentic {AI}: A
-  taxonomy of types, symptoms, and root causes,'' 2026.
+  taxonomy of types, symptoms, and root causes,'' 2026, arXiv:2603.06847.
 
 \bibitem{agentdefects26}
-Ning, Zhang \emph{et~al.}, ``Defining and detecting the defects of large
-  language model-based autonomous agents,'' \emph{{IEEE} Transactions on
-  Software Engineering}, 2026.
-
-\bibitem{mmtoolsandbox26}
-Ma, Feng \emph{et~al.}, ``{MM-ToolSandBox}: A unified framework for evaluating
-  visual tool-calling agents,'' 2026.
+Ning, Chen \emph{et~al.}, ``Defining and detecting the defects of large
+  language model-based autonomous agents,'' \emph{IEEE Trans. Softw. Eng.},
+  vol.~52, no.~3, 2026.
 
 \bibitem{jiaharman11}
 Jia and Harman, ``An analysis and survey of the development of mutation
-  testing,'' \emph{IEEE Transactions on Software Engineering}, vol.~37, no.~5,
-  pp. 649--678, 2011.
+  testing,'' \emph{IEEE Trans. Softw. Eng.}, vol.~37, no.~5, 2011.
 
 \end{thebibliography}

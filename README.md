@@ -44,8 +44,8 @@ history can support and which it cannot.
 
 ## Reproducing the results
 
-Everything runs offline. No network access, no API keys, and no model calls are required at
-any point.
+The default path runs from a bare checkout. No network access, no API keys, and no model calls
+are required at any point.
 
 ```bash
 make reproduce-results
@@ -59,14 +59,26 @@ python reproduce.py
 
 Either command validates all contracts against the schema, regenerates the paper's tables and
 diffs them against the committed copies, runs the numbers audit over the manuscript, and runs
-the test suite.
+the test suite. One thing it does not do is re-derive the score-at-risk ledger,
+`report/score_at_risk.jsonl`, which reads the benchmark clones and MedAgentBench's gated
+`refsol.py`; the ledger is read as committed, and the tests that need those inputs skip. To
+re-derive it:
+
+```bash
+make tables-gated
+```
+
+This needs the four benchmarks cloned under `repos/` at the commits pinned in
+`FINDINGS-VERIFIED.md`, and `refsol.py` saved as `repro/env/refsol.py` and verified against
+`repro/env/refsol.py.sha256` (`repro/env/README.md` says where to get it). Without `refsol.py`
+it stops and prints those instructions.
 
 ## What is deliberately not here
 
 The audited benchmarks are not redistributed. They are pinned by upstream commit in
 `FINDINGS-VERIFIED.md`, so every finding can be re-verified against the exact tree it was found
 in. To run the adapter-backed checks you will need to clone those repositories yourself into
-`repos/` at the pinned commits; `make validate-full` covers that path.
+`repos/` at the pinned commits; `make validate-full` and `make tables-gated` cover that path.
 
 ## Reading the results honestly
 

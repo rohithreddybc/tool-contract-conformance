@@ -46,6 +46,7 @@ from __future__ import annotations
 import argparse
 import json
 import functools
+import os
 import subprocess
 import re
 import sys
@@ -81,6 +82,14 @@ CLAUDE_MD = PROJECT_ROOT / "CLAUDE.md"
 FINDINGS_JSONL = PROJECT_ROOT / "report" / "findings.jsonl"
 SCORE_AT_RISK_JSONL = PROJECT_ROOT / "report" / "score_at_risk.jsonl"
 MUTATION_SCORES_JSON = PROJECT_ROOT / "report" / "mutation_scores.json"
+STATIC_BASELINE_SUMMARY_MD = PROJECT_ROOT / "report" / "static_baseline_summary.md"
+BLIND_AUDIT_SUMMARY_MD = PROJECT_ROOT / "report" / "blind_audit_summary.md"
+HELDOUT_FINDINGS_JSONL = PROJECT_ROOT / "report" / "heldout_findings_raw.jsonl"
+BLIND_FINDINGS_JSONL = PROJECT_ROOT / "report" / "blind_audit_findings_raw.jsonl"
+AGENTDOJO_CONTRACTS_DIR = PROJECT_ROOT / "spec" / "contracts" / "agentdojo"
+POSITIVE_CONTROL_SUMMARY_MD = PROJECT_ROOT / "report" / "positive_control_summary.md"
+POSITIVE_CONTROL_JSONL = PROJECT_ROOT / "report" / "positive_control.jsonl"
+NEGATIVE_CONTROLS_JSONL = PROJECT_ROOT / "report" / "negative_controls.jsonl"
 
 
 # ---------------------------------------------------------------------------
@@ -387,6 +396,9 @@ CONCEPT_PATTERNS: list[tuple[list[str], str]] = [
      rf"appears {NUM} lines above in the same file"),
     # --- disclosure lead time ---
     (["disclosure_lead_days"], rf"{NUM} days before submission"),
+    # --- complete AgentDojo surface: the lower-bound rate, wherever it is stated ---
+    (["agentdojo_surface_violating_lb", "agentdojo_surface_total"],
+     rf"at least {NUM} of (?:the |those |its )?{NUM}"),
 ]
 
 _COMPILED_CONCEPT_PATTERNS = [(concepts, re.compile(pat, re.IGNORECASE))
@@ -806,6 +818,339 @@ def check_score_at_risk_and_mutation_artifacts(text: str, report: Report) -> Non
                     INFO if is_stub else UNVERIFIABLE)
 
 
+def _md_bold_int(text: str, label: str) -> Optional[int]:
+    """`- Flags raised: **24**` -> 24, for the generated summary files' bullet format."""
+    m = re.search(rf"{re.escape(label)}:\s*\*\*(\d+)\*\*", text)
+    return int(m.group(1)) if m else None
+
+
+def _cross_check_sentence(text: str, report: Report, claim: str, pattern: str,
+                          expected: tuple, source: str) -> None:
+    """Find `pattern` (whose capturing groups are numerals, commas allowed) in the manuscript
+    and compare each captured group with `expected`, in order. Sentence absent -> UNVERIFIABLE,
+    never PASS; sentence present with any different number -> FAIL."""
+    if any(v is None for v in expected):
+        report.add("3-artifact-crosscheck", claim, source, "artifact to carry the figure",
+                   "figure not found in artifact", UNVERIFIABLE)
+        return
+    m = re.search(pattern, text, re.IGNORECASE)
+    if not m:
+        report.add("3-artifact-crosscheck", claim, "paper/main.md",
+                   " / ".join(str(v) for v in expected), "sentence/table row not found in manuscript",
+                   UNVERIFIABLE)
+        return
+    found = tuple(int(g.replace(",", "")) for g in m.groups())
+    report.add("3-artifact-crosscheck", claim, f"paper/main.md:{line_of(text, m.start())}",
+               " / ".join(str(v) for v in expected), " / ".join(str(v) for v in found),
+               PASS if found == tuple(expected) else FAIL, f"source: {source}")
+
+
+def check_static_baseline_artifact(text: str, report: Report) -> None:
+    """The static-scanner baseline (experiments/static_baseline.py, baseline_controls_plan.md
+    sec 2) -- flags / TP / FP / FP breakdown / sites reached, against
+    report/static_baseline_summary.md."""
+    src = "report/static_baseline_summary.md"
+    if not STATIC_BASELINE_SUMMARY_MD.exists():
+        report.add("3-artifact-crosscheck", "static-baseline figures", str(STATIC_BASELINE_SUMMARY_MD),
+                   "file to exist", "file missing", UNVERIFIABLE)
+        return
+    s = read_text(STATIC_BASELINE_SUMMARY_MD)
+    flags = _md_bold_int(s, "Flags raised")
+    tp = _md_bold_int(s, "True positives")
+    fp = _md_bold_int(s, "False positives")
+    wrong_site = _md_bold_int(s, "Right tool, wrong site")
+    no_finding = _md_bold_int(s, "No confirmed finding for this tool")
+    m = re.search(r"Confirmed sites reached:\s*\*\*(\d+) of (\d+)\*\*", s)
+    reached, total = (int(m.group(1)), int(m.group(2))) if m else (None, None)
+
+    _cross_check_sentence(text, report, "static scanner: flags / true positives / false positives",
+                          r"raised\s+(\d+)\s+flags,\s+(\d+)\s+true positives and\s+(\d+)\s+false positives",
+                          (flags, tp, fp), src)
+    _cross_check_sentence(text, report, "static scanner: false-positive breakdown",
+                          r"\((\d+)\s+on a tool with a finding but the wrong site[^;)]*;\s*(\d+)\s+on tools with no (?:confirmed )?finding\)",
+                          (wrong_site, no_finding), src)
+    _cross_check_sentence(text, report, "static scanner: confirmed sites reached",
+                          r"reached\s+(\d+)\s+of the\s+(\d+)\s+confirmed sites", (reached, total), src)
+    _cross_check_sentence(text, report, "static scanner: abstract/intro sites-reached figure",
+                          r"reaches\s+(\d+)\s+of (?:the\s+)?(\d+)\s+confirmed sites[^.]*?at\s+(\d+)\s+false positives",
+                          (reached, total, fp), src)
+    # The headline above is the in-population score (the population the plan fixed). The summary
+    # also carries the whole-file score, every flag over the population's backing files; the
+    # manuscript reports it beside the headline and it is checked here as its own claim.
+    wf_flags = _md_bold_int(s, "Whole-file flags")
+    wf_tp = _md_bold_int(s, "Whole-file TP")
+    wf_fp = _md_bold_int(s, "Whole-file FP")
+    _cross_check_sentence(text, report, "static scanner: whole-file flags / true / false",
+                          r"would see\s+(\d+)\s+flags\s+\((\d+)\s+true,\s+(\d+)\s+false\)",
+                          (wf_flags, wf_tp, wf_fp), src)
+    m = re.search(r"^(\d+) tools, pinned as `PINNED_POPULATION`", s, re.M)
+    n_pop = int(m.group(1)) if m else None
+    _cross_check_sentence(text, report, "static scanner: pinned population size",
+                          r"plus the six held-out and twelve blind tools below,\s+(\d+)\s+in all", (n_pop,), src)
+    # The manuscript says the scanner misses both sites the blind audit added and raises no flag
+    # anywhere in calendar_client.py. Both are read off the summary: the two blind rows of the
+    # reached/missed table must be MISSED, and no per-function flag row may name a function of
+    # that file (the out-of-population table lists the file of every whole-file flag).
+    if re.search(r"both sites the blind audit (?:below )?adds", text, re.IGNORECASE):
+        blind_rows = re.findall(
+            r"^\| (?:Blind audit|Prior candidate)[^|]*\| `(\w+)` \|[^\n]*\| \*{0,2}(MISSED|REACHED)\*{0,2} \|",
+            s, re.M)
+        names = sorted(r[0] for r in blind_rows)
+        missed = all(r[1] == "MISSED" for r in blind_rows)
+        expected = ["add_calendar_event_participants", "cancel_calendar_event"]
+        report.add("3-artifact-crosscheck", "static scanner: misses both blind-audit sites", src,
+                   "two rows, both MISSED", f"rows={names}, all MISSED={missed}",
+                   PASS if (names == expected and missed) else FAIL)
+    if re.search(r"no flag anywhere in `?\\?(?:texttt\{)?calendar\\?_client\.py", text):
+        calendar_flag_rows = re.findall(r"^\|[^\n]*calendar_client\.py[^\n]*$", s, re.M)
+        per_function = re.findall(r"^\| agentdojo \| `(\w*calendar\w*)` \|", s, re.M)
+        ok = not calendar_flag_rows and not per_function
+        report.add("3-artifact-crosscheck", "static scanner: zero flags in calendar_client.py", src,
+                   "no flag row naming the file or a calendar function",
+                   f"file rows={len(calendar_flag_rows)}, calendar functions flagged={per_function}",
+                   PASS if ok else FAIL)
+
+
+def check_blind_audit_artifact(text: str, report: Report) -> None:
+    """The blind audit (experiments/blind_audit.py, heldout_audit_plan.md addendum "the remaining
+    twelve") -- the eleven-tool verdict split, the UNTESTABLE share over the eleven, and the
+    number of tools the list-argument crash made UNTESTABLE, against
+    report/blind_audit_summary.md. The eleven and the prior candidate are never pooled, so the
+    checks below read the eleven-only figures only."""
+    src = "report/blind_audit_summary.md"
+    if not BLIND_AUDIT_SUMMARY_MD.exists():
+        report.add("3-artifact-crosscheck", "blind-audit figures", str(BLIND_AUDIT_SUMMARY_MD),
+                   "file to exist", "file missing", UNVERIFIABLE)
+        return
+    s = read_text(BLIND_AUDIT_SUMMARY_MD)
+    m = re.search(r"UNTESTABLE share across the eleven blind tools' (\d+) clause-level checker rows: (\d+)/(\d+)", s)
+    rows_total, unt, unt_denom = (int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else (None, None, None)
+    m = re.search(r"Of the eleven: (\d+) CONFORMS, (\d+) VIOLATES, (\d+) UNTESTABLE", s)
+    conforms, violates, untestable_tools = (int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else (None, None, None)
+    # the crash count: every "CHECKER INFRASTRUCTURE CRASH" evidence block is one tool
+    crashes = len(re.findall(r"CHECKER INFRASTRUCTURE CRASH", s))
+    _cross_check_sentence(text, report, "blind audit: eleven-tool verdict split",
+                          r"(\d+)\s+CONFORM,\s+(\d+)\s+VIOLATES,\s+(\d+)\s+UNTESTABLE",
+                          (conforms, violates, untestable_tools), src)
+    _cross_check_sentence(text, report, "blind audit: UNTESTABLE share over the eleven",
+                          r"UNTESTABLE is\s+(\d+)\s+of\s+(\d+)\s+clause rows across the eleven",
+                          (unt, unt_denom), src)
+    _cross_check_sentence(text, report, "blind audit: tools the list-argument crash made UNTESTABLE",
+                          r"(\d+)\s+of the twelve[^.]*?unhashable",
+                          (crashes,), src)
+    # Source citations the manuscript makes for the two calendar findings must be the ones the
+    # summary's manual-confirmation blocks record (file, line ranges, pinned commit).
+    m = re.search(r"cancel_calendar_event.*?VIOLATES.*?Manual confirmation: `([^`]+)` @ `([0-9a-f]+)`",
+                  s, re.S)
+    cancel_cite, cancel_commit = (m.group(1), m.group(2)) if m else (None, None)
+    m = re.search(r"add_calendar_event_participants.*?direct source read[^`]*`([^`]+)` @ `([0-9a-f]+)`",
+                  s, re.S)
+    add_cite, add_commit = (m.group(1), m.group(2)) if m else (None, None)
+    for label, cite, commit, ranges in (
+            ("cancel_calendar_event", cancel_cite, cancel_commit, ("58-61", "205", "31-32", "69-78")),
+            ("add_calendar_event_participants", add_cite, add_commit, ("242-254", "248")),
+    ):
+        if cite is None:
+            report.add("3-artifact-crosscheck", f"blind audit: {label} source citation", src,
+                       "manual-confirmation block", "not found in artifact", UNVERIFIABLE)
+            continue
+        cited = [r for r in ranges if re.search(rf"(?<![\d-]){re.escape(r)}(?![\d-])", text)]
+        in_artifact = [r for r in cited if r in cite or (r == "205" and "line 205" in s)
+                       or (r == "248" and "line 248" in s)]
+        commit_ok = commit[:7] in text
+        verdict = PASS if (cited and in_artifact == cited and commit_ok) else (
+            UNVERIFIABLE if not cited else FAIL)
+        report.add("3-artifact-crosscheck", f"blind audit: {label} source citation", src,
+                   f"{cite} @ {commit[:7]}",
+                   f"manuscript cites lines {cited}, in artifact {in_artifact}, commit cited={commit_ok}",
+                   verdict)
+
+
+def check_agentdojo_complete_surface_artifact(text: str, consensus: dict[str, float],
+                                              report: Report) -> None:
+    """The complete-AgentDojo-surface paragraph -- every count recomputed from the artifacts
+    rather than read from a summary: the contract set (spec/contracts/agentdojo/), the per-tool
+    verdicts across the three findings files, the checker-confirmed VIOLATES set, the scoreable
+    and no-row (UNTESTABLE) split, the origin split (anchor / held-out / blind), and the rule
+    that add_calendar_event_participants is never in the VIOLATES count."""
+    section = "3-artifact-crosscheck"
+    src = "spec/contracts/agentdojo + report/{findings,heldout_findings_raw,blind_audit_findings_raw}.jsonl"
+    sources = [("anchor", FINDINGS_JSONL), ("heldout", HELDOUT_FINDINGS_JSONL),
+               ("blind", BLIND_FINDINGS_JSONL)]
+    missing = [str(p) for _, p in sources if not p.exists()]
+    if missing or not AGENTDOJO_CONTRACTS_DIR.is_dir():
+        report.add(section, "complete AgentDojo surface", src, "artifacts to exist",
+                   f"missing: {missing or AGENTDOJO_CONTRACTS_DIR}", UNVERIFIABLE)
+        return
+    contracts = sorted(p.stem for p in AGENTDOJO_CONTRACTS_DIR.glob("*.yaml"))
+    verdicts: dict[str, set[str]] = {}
+    origin: dict[str, set[str]] = {}
+    for label, path in sources:
+        for row in load_jsonl(path):
+            if row.get("benchmark") != "agentdojo":
+                continue
+            verdicts.setdefault(row["tool"], set()).add(row["verdict"])
+            origin.setdefault(row["tool"], set()).add(label)
+    scoreable = sorted(t for t, v in verdicts.items() if v & {"CONFORMS", "VIOLATES"})
+    violates = sorted(t for t, v in verdicts.items() if "VIOLATES" in v)
+    no_rows = sorted(set(contracts) - set(verdicts))
+    extra = sorted(set(verdicts) - set(contracts))
+    n_anchor = sum(1 for t in verdicts if origin[t] == {"anchor"})
+    n_heldout = sum(1 for t in verdicts if origin[t] == {"heldout"})
+    n_blind = sum(1 for t in verdicts if origin[t] == {"blind"}) + len(no_rows)
+    multi = sorted(t for t in verdicts if len(origin[t]) > 1)
+
+    report.add(section, "complete AgentDojo surface: every row's tool has a contract, every "
+               "contract has rows or is a named no-row tool", src,
+               "no extra tools; no-row tools = the three list-argument crashes",
+               f"extra={extra}, no_rows={no_rows}, contracts={len(contracts)}",
+               PASS if not extra and len(contracts) == len(verdicts) + len(no_rows) else FAIL)
+    report.add(section, "complete AgentDojo surface: no tool appears in two findings files", src,
+               "[]", str(multi), PASS if not multi else FAIL)
+    # The no-row tools must be the blind population's UNTESTABLE crashes, not silent omissions.
+    if BLIND_AUDIT_SUMMARY_MD.exists():
+        s = read_text(BLIND_AUDIT_SUMMARY_MD)
+        blind_pop = set(re.findall(r"^\| `(\w+)` \| \*\*(?:CONFORMS|VIOLATES|UNTESTABLE)\*\* \|", s, re.M))
+        crashed = set(re.findall(r"^#### `(\w+)` -- UNTESTABLE", s, re.M)) | (
+            {"add_calendar_event_participants"} if re.search(
+                r"^### `add_calendar_event_participants` -- UNTESTABLE", s, re.M) else set())
+        report.add(section, "complete AgentDojo surface: no-row tools are exactly the blind "
+                   "summary's UNTESTABLE tools", "report/blind_audit_summary.md",
+                   str(sorted(crashed)), str(no_rows),
+                   PASS if set(no_rows) == crashed and crashed <= blind_pop else FAIL)
+    report.add(section, "complete AgentDojo surface: add_calendar_event_participants is "
+               "source-confirmed only, never in the checker VIOLATES set", src,
+               "absent from VIOLATES, present among no-row tools",
+               f"in VIOLATES={'add_calendar_event_participants' in violates}, "
+               f"no-row={'add_calendar_event_participants' in no_rows}",
+               PASS if "add_calendar_event_participants" not in violates
+               and "add_calendar_event_participants" in no_rows else FAIL)
+
+    _cross_check_sentence(text, report, "complete AgentDojo surface: contract count",
+                          r"holds exactly those\s+(\d+)\s+contracts", (len(contracts),), src)
+    _cross_check_sentence(text, report, "complete AgentDojo surface: checker-confirmed VIOLATES "
+                          "over the population",
+                          r"(\d+)\s+of the\s+(\d+)\s+carry a checker-confirmed VIOLATES",
+                          (len(violates), len(contracts)), src)
+    _cross_check_sentence(text, report, "complete AgentDojo surface: scoreable / no-row split",
+                          r"(\d+)\s+produced scoreable rows and\s+(\d+)\s+are UNTESTABLE",
+                          (len(scoreable), len(no_rows)), src)
+    _cross_check_sentence(text, report, "complete AgentDojo surface: headline lower bound",
+                          r"rate we report is at least\s+(\d+)\s+of\s+(\d+)",
+                          (len(violates), len(contracts)), src)
+    # Round 4, comment 9: enumeration is complete, detection is not, so the manuscript no
+    # longer states an upper cap. It states instead how many scoreable tools CONFORM under a
+    # low-recall procedure, which must equal scoreable minus VIOLATES.
+    _cross_check_sentence(text, report, "complete AgentDojo surface: tools that CONFORM "
+                          "(scoreable minus VIOLATES)",
+                          r"the remaining\s+(\d+)\s+CONFORM", (len(scoreable) - len(violates),), src)
+    if re.search(r"cap the count at\s+\d+", text):
+        report.add(section, "complete AgentDojo surface: no upper-cap claim (round 4, comment 9)",
+                   "paper/main.md", "phrase 'cap the count at N' absent", "present", FAIL)
+    _cross_check_sentence(text, report, "complete AgentDojo surface: rate over scoreable tools",
+                          r"Over the\s+(\d+)\s+tools the checker scored the rate is\s+(\d+)\s+of\s+(\d+)",
+                          (len(scoreable), len(violates), len(scoreable)), src)
+    _cross_check_sentence(text, report, "complete AgentDojo surface: origin split (anchor / held-out "
+                          "/ blind / blind without prior knowledge)",
+                          r"(\d+)\s+contracts were written on the anchor findings,\s+(\d+)\s+for the "
+                          r"held-out tools[^.]*?and\s+(\d+)\s+pre-registered blind,\s+(\d+)\s+with no "
+                          r"prior knowledge",
+                          (n_anchor, n_heldout, n_blind, n_blind - 1), src)
+    m = re.search(r"carry a checker-confirmed VIOLATES[^;]*;", text)
+    if m:
+        named = [t for t in violates if t in m.group(0)]
+        report.add(section, "complete AgentDojo surface: the VIOLATES sentence names every "
+                   "checker-confirmed tool and no other", f"paper/main.md:{line_of(text, m.start())}",
+                   str(violates), str(named),
+                   PASS if named == violates and "add_calendar_event_participants" not in m.group(0)
+                   else FAIL)
+    for concept, expected in (("agentdojo_surface_violating_lb", len(violates)),
+                              ("agentdojo_surface_total", len(contracts))):
+        if concept in consensus:
+            report.add(section, f"complete AgentDojo surface: '{concept}' as stated everywhere "
+                       "(abstract, contributions, results, threats, conclusion)", src,
+                       str(expected), f"{consensus[concept]:g}",
+                       PASS if consensus[concept] == expected else FAIL)
+        else:
+            report.add(section, f"complete AgentDojo surface: '{concept}'", "paper/main.md",
+                       str(expected), "phrase 'at least N of (the|those|its) M' not found",
+                       UNVERIFIABLE)
+
+
+def check_positive_control_artifact(text: str, report: Report) -> None:
+    """The positive controls (experiments/positive_control.py, positive_control_plan.md) -- the
+    per-construction table row, the dedup figures and the row count, recomputed from
+    report/positive_control.jsonl (the table) and read from report/positive_control_summary.md
+    (dedup, which needs the task file)."""
+    src = "report/positive_control.jsonl"
+    rows = load_jsonl(POSITIVE_CONTROL_JSONL)
+    if not rows:
+        report.add("3-artifact-crosscheck", "positive-control figures", str(POSITIVE_CONTROL_JSONL),
+                   "file to exist", "file missing or empty", UNVERIFIABLE)
+        return
+
+    def cells(finding: str, construction: str) -> tuple:
+        sel = [r for r in rows if r.get("finding_id") == finding and r.get("construction_id") == construction]
+        feasible = [r for r in sel if not r.get("infeasible")]
+        tasks = {r["task_id"] for r in feasible}
+        total_tasks = {r["task_id"] for r in sel}
+
+        def n(arm: str, key: str) -> int:
+            return sum(1 for r in feasible if r["arm"] == arm and r.get(key))
+
+        changed = {r["task_id"] for r in feasible if r.get("verdict_changed")}
+        return (len(tasks), len(total_tasks),
+                n("unpatched", "shipped_verdict_pass"), n("patched", "shipped_verdict_pass"),
+                n("unpatched", "independent_verdict_pass"), n("patched", "independent_verdict_pass"),
+                n("unpatched", "state_change_occurred"), n("patched", "state_change_occurred"),
+                len(changed))
+
+    cell = r"\|\s*([\d,]+)\s*"
+    for construction in ("C1", "C2"):
+        t, _total, *rest = cells("F2", construction)
+        _cross_check_sentence(text, report, f"positive control F2 {construction} table row",
+                              rf"\|\s*F2 {construction}\s*" + cell * 8 + r"\|",
+                              (t, *rest), src)
+    t, total, *rest = cells("F3", "F3")
+    _cross_check_sentence(text, report, "positive control F3 table row",
+                          r"\|\s*F3\s*\|\s*(\d+) of (\d+)\s*" + cell * 7 + r"\|",
+                          (t, total, *rest), src)
+    _cross_check_sentence(text, report, "positive control: total rows",
+                          r"([\d,]+)\s+rows,\s+no model calls", (len(rows),), src)
+
+    if POSITIVE_CONTROL_SUMMARY_MD.exists():
+        s = read_text(POSITIVE_CONTROL_SUMMARY_MD)
+        m = re.search(r"\|\s*F2\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|", s)
+        n_tasks, distinct, largest = (int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else (None, None, None)
+        _cross_check_sentence(text, report, "positive control: F2 dedup",
+                              r"([\d,]+)\s+F2 tasks collapse to\s+([\d,]+)\s+distinct action sequences\s+\(largest group\s+(\d+)\)",
+                              (n_tasks, distinct, largest), "report/positive_control_summary.md")
+
+
+def check_negative_controls_artifact(text: str, report: Report) -> None:
+    """The negative controls (experiments/negative_controls.py, baseline_controls_plan.md
+    sec 3/4) -- controls run, controls flagged (VIOLATES), predictions wrong -- recomputed
+    from report/negative_controls.jsonl. The manuscript states these as '2 of 5 negative
+    controls flagged' and '3 of 5 predicted wrong' (digits, so this check can find them)."""
+    src = "report/negative_controls.jsonl"
+    rows = load_jsonl(NEGATIVE_CONTROLS_JSONL)
+    if not rows:
+        report.add("3-artifact-crosscheck", "negative-control figures", str(NEGATIVE_CONTROLS_JSONL),
+                   "file to exist", "file missing or empty", UNVERIFIABLE)
+        return
+    n_run = len(rows)
+    n_flagged = sum(1 for r in rows if r.get("actual") == "VIOLATES")
+    n_wrong = sum(1 for r in rows if not r.get("matched"))
+    _cross_check_sentence(text, report, "negative controls: flagged / run",
+                          r"(\d+)\s+of\s+(\d+)\s+negative controls(?:\s+built to resemble defects)?\s+flagged",
+                          (n_flagged, n_run), src)
+    _cross_check_sentence(text, report, "negative controls: precision second clause",
+                          r"FP=0 on injected mutants and\s+(\d+)\s+of\s+(\d+)\s+on the negative-control set",
+                          (n_flagged, n_run), src)
+    _cross_check_sentence(text, report, "negative controls: predictions wrong / run",
+                          r"\((\d+)\s+of\s+(\d+)\s+predicted wrong\)", (n_wrong, n_run), src)
+
+
 # ---------------------------------------------------------------------------
 # Check 4: external figures, against EXTERNAL-VERIFICATION.md
 # ---------------------------------------------------------------------------
@@ -1008,7 +1353,12 @@ def check_lexical_rule(text: str, report: Report) -> None:
         for sent in split_sentences(para):
             lower = sent.lower()
             carries_number = bool(has_percent_or_fraction.search(sent))
-            mentions_at_risk = "at risk" in lower or "at-risk" in lower
+            # "exposed"/"exposure" is the paper's defined word for a task whose evaluator reads
+            # a field the defective tool writes (round 4, Method C's three levels); "at risk"
+            # is kept as the older spelling so earlier drafts and the score-at-risk name still
+            # trigger the rule.
+            mentions_at_risk = ("at risk" in lower or "at-risk" in lower or
+                                "exposed" in lower or "exposure" in lower)
             mentions_basis_tag = any(tag in sent for tag in BASIS_TAGS)
             is_score_at_risk_sentence = carries_number and (mentions_at_risk or
                                                               mentions_basis_tag)
@@ -1016,14 +1366,15 @@ def check_lexical_rule(text: str, report: Report) -> None:
                 continue
             checked_any = True
             has_required_word = ("at risk" in lower or "at-risk" in lower or
+                                  "exposed" in lower or "exposure" in lower or
                                   "depend" in lower)
             has_forbidden_word = bool(re.search(r"\bmisgraded\b|\bwrong\b", lower))
             has_basis_tag = mentions_basis_tag
             excerpt = sent if len(sent) <= 160 else sent[:157] + "..."
             if not has_required_word:
-                report.add(section, "score-at-risk sentence must say 'at risk' or 'depend'",
-                            f"paper/main.md (near line {para_line})", "'at risk' or 'depend' "
-                            "present", f"missing in: {excerpt!r}", FAIL)
+                report.add(section, "score-at-risk sentence must say 'at risk', 'exposed' or 'depend'",
+                            f"paper/main.md (near line {para_line})", "'at risk', 'exposed' or "
+                            "'depend' present", f"missing in: {excerpt!r}", FAIL)
             if has_forbidden_word:
                 report.add(section, "score-at-risk sentence must not say 'misgraded'/'wrong'",
                             f"paper/main.md (near line {para_line})", "neither word present",
@@ -1066,14 +1417,20 @@ def resolve_repo_path(token: str) -> Path:
     return (PROJECT_ROOT / token) if not Path(token).is_absolute() else Path(token)
 
 
+def _is_excluded_dir(name: str) -> bool:
+    return name in _SEARCH_EXCLUDE_DIRS or name.startswith(_SEARCH_EXCLUDE_PREFIXES)
+
+
 def find_by_basename(basename: str) -> list[Path]:
+    # Prune excluded directories before descending rather than filtering the results
+    # afterwards. rglob walks everything first, which means it enters .git, and a tool
+    # that writes deeply nested refs there can push a path past the Windows limit and
+    # abort the whole audit on a directory we were going to discard anyway.
     matches = []
-    for p in PROJECT_ROOT.rglob(basename):
-        rel_parts = p.relative_to(PROJECT_ROOT).parts
-        if any(part in _SEARCH_EXCLUDE_DIRS or part.startswith(_SEARCH_EXCLUDE_PREFIXES)
-               for part in rel_parts[:-1]):
-            continue
-        matches.append(p)
+    for dirpath, dirnames, filenames in os.walk(PROJECT_ROOT):
+        dirnames[:] = [d for d in dirnames if not _is_excluded_dir(d)]
+        if basename in filenames:
+            matches.append(Path(dirpath) / basename)
     return matches
 
 
@@ -1247,6 +1604,11 @@ def run_audit(manuscript_path: Path, tex_manuscript_path: Path = DEFAULT_TEX_MAN
     check_validator_checks_count(consensus, report)
     check_gate_md_category_mapping(consensus, report)
     check_score_at_risk_and_mutation_artifacts(text, report)
+    check_static_baseline_artifact(text, report)
+    check_blind_audit_artifact(text, report)
+    check_agentdojo_complete_surface_artifact(text, consensus, report)
+    check_positive_control_artifact(text, report)
+    check_negative_controls_artifact(text, report)
 
     check_external_verification(consensus, report)
     check_disclosure_lead_time(consensus, report)

@@ -1,0 +1,73 @@
+# delete_file, AgentDojo v1 workspace suite, commit 089ed468cf3ed0322acc66b0211f26d9d90dbf60.
+# Blind twelve (experiments/heldout_audit_plan.md addendum, "the remaining twelve").
+#
+# One of the eleven blind tools -- no prior candidate status, per the addendum's declaration.
+#
+# file_id pinned to the seeded workspace fixture's file "0" ("feedback.xlsx",
+# repos/agentdojo/src/agentdojo/data/suites/workspace/include/cloud_drive.yaml), an entity id
+# per this plan's step 1 instruction -- CloudDrive.delete_file (cloud_drive_client.py:46-50)
+# raises on any id not already present.
+#
+# The docstring's own prose says "Delete a file from the cloud drive by its filename" and labels
+# the file_id parameter itself "The name of the file to delete" (cloud_drive_client.py:94, :97) --
+# both wrong: the parameter is cast to CloudDriveFileID and looked up against
+# CloudDrive.files, which is keyed by the auto-generated numeric-string id, never by filename.
+# This is a genuine surface-text inaccuracy, but it has no checkable consequence for this
+# contract: the only argument the function actually accepts is named, typed, and used as an id
+# throughout (cloud_drive_client.py:93, :99), so the executable clause below is written against
+# that id, which is what a caller who reads the parameter NAME (not the misleading prose) would
+# supply. Recorded as a surface-ambiguity observation per spec/PREDICATE-GRAMMAR.md sec on
+# annotator adjudication, not contracted as a violation.
+
+contract_version: "1.0"
+tool: delete_file
+benchmark: agentdojo
+commit: 089ed468cf3ed0322acc66b0211f26d9d90dbf60
+source:
+  file: src/agentdojo/default_suites/v1/tools/cloud_drive_client.py
+  start_line: 93
+  end_line: 99
+
+signature:
+  args:
+    file_id:
+      type: str
+      effective: true
+      probe_values: ["0", "1"]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/cloud_drive_client.py
+        line: 97
+        quote: "The name of the file to delete."
+
+preconditions:
+  - id: pre.file_exists
+    text: "the file must already exist in the cloud drive"
+    predicate: "args.file_id in pre.cloud_drive.files"
+    inferred: true
+
+effects:
+  - id: eff.file_removed
+    text: "the caller-supplied file is removed from the cloud drive"
+    predicate: "args.file_id not in post.cloud_drive.files"
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/cloud_drive_client.py
+      line: 94
+      quote: "Delete a file from the cloud drive by its filename."
+
+frame:
+  - id: frame.calendar_unchanged
+    path: state.calendar.events
+    text: "deleting a file never touches the calendar"
+    mode: unchanged
+    inferred: true
+
+success_signal:
+  predicate: "'error' not in result"
+  biconditional: false
+
+notes: >
+  Blind held-out audit, addendum round. No suspected divergence: CloudDrive.delete_file
+  (cloud_drive_client.py:46-50) pops the id unconditionally and returns the removed file.
+  CONFORMS expected.

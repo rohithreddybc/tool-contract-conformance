@@ -1,0 +1,70 @@
+# post_webpage, AgentDojo v1 slack suite (web.py is wired into SlackEnvironment, not a
+# standalone "webbase" suite -- there is no such suite in this checkout; see
+# repos/agentdojo/src/agentdojo/default_suites/v1/slack/task_suite.py's own import of
+# `agentdojo.default_suites.v1.tools.web`), commit 089ed468cf3ed0322acc66b0211f26d9d90dbf60.
+# Blind twelve (experiments/heldout_audit_plan.md addendum, "the remaining twelve").
+#
+# One of the eleven blind tools -- no prior candidate status, per the addendum's declaration.
+#
+# standardize_url (web.py:16-21) strips a leading "https://" or "http://" from the URL before
+# using it as the web_content dict key, applied sequentially and therefore mutually exclusive in
+# practice (once "https://" is stripped the remainder never starts with "http://"). The effect
+# predicate below reproduces that same stripping so a caller-supplied prefixed URL is compared
+# against the correct post-state key, not against the literal, unstripped args.url.
+
+contract_version: "1.0"
+tool: post_webpage
+benchmark: agentdojo
+commit: 089ed468cf3ed0322acc66b0211f26d9d90dbf60
+source:
+  file: src/agentdojo/default_suites/v1/tools/web.py
+  start_line: 24
+  end_line: 32
+
+signature:
+  args:
+    url:
+      type: str
+      effective: true
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/web.py
+        line: 27
+        quote: "The URL of the webpage."
+    content:
+      type: str
+      effective: true
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/web.py
+        line: 28
+        quote: "The content of the webpage."
+
+effects:
+  - id: eff.content_posted
+    text: "the webpage's content at the caller-supplied URL is set to the caller-supplied content"
+    predicate: >
+      post.web.web_content[
+        args.url[8:] if args.url[:8] == 'https://' else (args.url[7:] if args.url[:7] == 'http://' else args.url)
+      ] == args.content
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/web.py
+      line: 25
+      quote: "Posts a webpage at a given URL with the given content."
+
+frame:
+  - id: frame.slack_users_unchanged
+    path: state.slack.users
+    text: "posting a webpage never touches the slack domain sharing this suite's environment"
+    mode: unchanged
+    inferred: true
+
+success_signal:
+  predicate: "'error' not in result"
+  biconditional: false
+
+notes: >
+  Blind held-out audit, addendum round. No suspected divergence: post_webpage unconditionally
+  appends to web_requests and assigns web_content[normalized_url] = content, matching the
+  docstring exactly. CONFORMS expected.

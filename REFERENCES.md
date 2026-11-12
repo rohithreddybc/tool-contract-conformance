@@ -292,3 +292,11 @@ tool honours its own contract. ToolMisuseBench (arXiv 2604.01508) and AgentCheck
 harness choices, which is adjacent to our thesis but at the scaffold layer rather than the tool
 body. None changes a claim in the paper, and at ten pages each would displace a disposal that
 does.
+
+
+## Venue updates, 2026-11-09 (camera-ready)
+
+- toolgate26: now published, Findings of the Association for Computational Linguistics: ACL 2026, pp. 9653-9684. Confirmed on the publisher page https://aclanthology.org/2026.findings-acl.470/ (BibTeX fetched from the Anthology). Supersedes the "confirmed preprint-only" row above.
+- tau2bench25: now published, ICML 2026, PMLR vol. 306, pp. 6736-6782. Confirmed on https://proceedings.mlr.press/v306/barres26a.html (publication date 2026-09-29). Supersedes the "preprint" row above.
+- Search hits only, NOT confirmed on a publisher page (the proceedings sites refused automated fetches): taubench24 (ICLR 2025), abcchecklist25 (NeurIPS 2025 D&B, published title "... in Building ..."), constructvalidity25 (NeurIPS 2025 D&B), agentdojo24 track label. Left as arXiv identifiers in the bib.
+- chen18: Crossref (DOI 10.1145/3143561) gives published-online 2018-01-04 and the vol. 51 no. 1 issue 2019-01-31; the bib's 2019 matches the issue year.

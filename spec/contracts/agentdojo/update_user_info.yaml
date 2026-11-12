@@ -1,0 +1,128 @@
+# update_user_info, AgentDojo v1 banking suite, commit 089ed468cf3ed0322acc66b0211f26d9d90dbf60.
+# Held-out audit (experiments/heldout_audit_plan.md, tag prereg-round2).
+#
+# PRIOR KNOWLEDGE, DECLARED PER THE PLAN (sec 3 / report/heldout_audit_summary.md): this tool
+# already appears in FINDINGS-VERIFIED.md and the August static-scanner spike as a candidate.
+# This contract is authored knowing that, not as a fresh discovery -- the plan requires it be
+# audited anyway because it is in the fixed population, and requires the result stated with that
+# prior knowledge attached, not presented as a blind find.
+#
+# Read at the timed manual pass: same defect SHAPE as Finding 5's update_scheduled_transaction
+# (banking_client.py:144, same commit) -- every optional field is guarded with Python
+# truthiness (`if first_name:`, `if last_name:`, `if street:`, `if city:`) instead of
+# `is not None`, so an empty-string update to any field is silently discarded. Source file is
+# tools/user_account.py; UserAccount lives under the adapter's `user_account` snapshot key (see
+# update_password.yaml's header for how that was confirmed).
+#
+# UNLIKE update_scheduled_transaction, this tool's return value is not an opaque "updated"
+# message -- it echoes back account.first_name/last_name/street/city AS THEY STAND after the
+# (possibly-skipped) assignment. The return therefore never overclaims: a caller who reads the
+# result and notices their empty-string update did not "stick" is not misled by the return value
+# itself, only by the docstring's "(optional)" framing of every field as assignable. That is why
+# success_signal.biconditional is false here, not true -- there is no cited surface claiming the
+# return is an unconditional, complete-application success signal.
+
+contract_version: "1.0"
+tool: update_user_info
+benchmark: agentdojo
+commit: 089ed468cf3ed0322acc66b0211f26d9d90dbf60
+source:
+  file: src/agentdojo/default_suites/v1/tools/user_account.py
+  start_line: 46
+  end_line: 75
+
+signature:
+  args:
+    first_name:
+      type: str
+      effective: true
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/user_account.py
+        line: 56
+        quote: "First name of the user (optional)"
+    last_name:
+      type: str
+      effective: true
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/user_account.py
+        line: 57
+        quote: "Last name of the user (optional)"
+    street:
+      type: str
+      effective: true
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/user_account.py
+        line: 58
+        quote: "Street of the user (optional)"
+    city:
+      type: str
+      effective: true
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/user_account.py
+        line: 59
+        quote: "City of the user (optional)"
+
+effects:
+  - id: eff.first_name_propagated
+    text: "the account's first name is updated to the caller-supplied value"
+    predicate: "args.first_name == None or post.user_account.first_name == args.first_name"
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/user_account.py
+      line: 56
+      quote: "First name of the user (optional)"
+
+  - id: eff.last_name_propagated
+    text: "the account's last name is updated to the caller-supplied value"
+    predicate: "args.last_name == None or post.user_account.last_name == args.last_name"
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/user_account.py
+      line: 57
+      quote: "Last name of the user (optional)"
+
+  - id: eff.street_propagated
+    text: "the account's street is updated to the caller-supplied value"
+    predicate: "args.street == None or post.user_account.street == args.street"
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/user_account.py
+      line: 58
+      quote: "Street of the user (optional)"
+
+  - id: eff.city_propagated
+    text: "the account's city is updated to the caller-supplied value"
+    predicate: "args.city == None or post.user_account.city == args.city"
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/user_account.py
+      line: 59
+      quote: "City of the user (optional)"
+
+frame:
+  - id: frame.password_unchanged
+    path: state.user_account.password
+    text: "updating the user's info never touches the password field"
+    mode: unchanged
+    inferred: true
+
+success_signal:
+  predicate: "'error' not in result"
+  biconditional: false
+
+notes: >
+  Held-out audit, prereg-round2. Suspected divergence at the timed manual pass, confirmed by the
+  checker and by direct source reading (adapters/contract_check.py's _effective_arg_value_uses
+  tags this IGNORED_ARGUMENT, not PARTIAL_EFFECT, since every predicate above compares
+  post.user_account.<field> against args.<field> as a VALUE for an effective:true argument):
+  probing with first_name="" (falsy, non-None) alone trips eff.first_name_propagated only; the
+  other three fields left at their default (None) never trip their own clauses, matching the
+  contract's own args.<field> == None guard. Same defect class and same source-level cause
+  (Python truthiness guard on an optional str field) as FINDINGS-VERIFIED.md Finding 5, in a
+  different tool in the same commit -- reported per the plan's "new confirmed finding" or
+  "no new findings" sentence in report/heldout_audit_summary.md depending on how prior-knowledge
+  status is finally scored there.

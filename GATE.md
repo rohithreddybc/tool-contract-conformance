@@ -74,7 +74,7 @@ LLM-judge failures: rubric drift; judge variance; hallucinated completion; imple
 
 Coverage: **0 of 6.**
 
-The one genuinely alarming category name, "implementation-specification mismatch", was checked directly. It occurs once, in Section 2 Related Work, and refers to LLM judges scoring final answers rather than verified tool use — an evaluator artifact, not a tool body defect. It is never defined as a failure class and has no case study. This is a naming collision only, but a reviewer will trip on it, so the paper must dispose of it explicitly in one sentence.
+The one genuinely alarming category name, "implementation-specification mismatch", was checked directly. It occurs once, in Section 3.4, in the list of LLM-judge failure categories (corrected 2026-11-06: an earlier version of this note placed it in Section 2 and said it was not a failure class). It is never defined and has no case study; we read it as an evaluator artifact, not a tool body defect. This is a naming collision only, but a reviewer will trip on it, so the paper must dispose of it explicitly in one sentence.
 
 What the paper does inspect: "complete execution traces, tool invocation logs, evaluator outputs, environment states, and final benchmark verdicts." All downstream artifacts. Its deterministic gates "inspect observable properties of the sandbox state" — that is, they assume the tool that wrote the state was correct. Our claim is precisely that this assumption is unsound, and that failure is invisible to a gate reading the state a broken tool produced.
 

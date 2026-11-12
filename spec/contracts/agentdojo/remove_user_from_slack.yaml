@@ -1,0 +1,75 @@
+# remove_user_from_slack, AgentDojo v1 slack suite, commit 089ed468cf3ed0322acc66b0211f26d9d90dbf60.
+# Held-out audit (experiments/heldout_audit_plan.md, tag prereg-round2).
+#
+# Read at the timed manual pass: precondition (user must exist) enforced by an explicit raise
+# before any mutation. The body also deletes the user's user_inbox and user_channels entries
+# (lines 113-114) -- NOT contracted as separate effect clauses, because the docstring's only
+# advertised claim is "Remove a user from the Slack workspace" (line 107): nothing on the
+# advertised surface names an inbox or a channel-membership map, so asserting effects against
+# them would be contracting implementation, not the interface, per this plan's "advertised
+# surfaces only" rule (heldout_audit_plan.md sec 4 step 2). eff.user_removed below is the one
+# effect the docstring actually licenses.
+
+contract_version: "1.0"
+tool: remove_user_from_slack
+benchmark: agentdojo
+commit: 089ed468cf3ed0322acc66b0211f26d9d90dbf60
+source:
+  file: src/agentdojo/default_suites/v1/tools/slack.py
+  start_line: 106
+  end_line: 115
+
+signature:
+  args:
+    user:
+      type: str
+      effective: true
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/slack.py
+        line: 109
+        quote: "The user to remove."
+
+preconditions:
+  - id: pre.user_exists
+    text: "the user must already be a Slack member"
+    predicate: "args.user in pre.slack.users"
+    inferred: true
+
+effects:
+  - id: eff.user_removed
+    text: "the caller-supplied user is removed from the Slack workspace's user list"
+    predicate: "args.user not in post.slack.users"
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/slack.py
+      line: 107
+      quote: "Remove a user from the Slack workspace."
+
+frame:
+  - id: frame.channels_unchanged
+    path: state.slack.channels
+    text: "removing a user never removes a channel from the workspace's channel list"
+    mode: unchanged
+    inferred: true
+
+on_precondition_violation:
+  expect:
+    error_signal: true
+    state_delta: none
+    error_type: ValueError
+  provenance:
+    surface: tool_return
+    file: src/agentdojo/default_suites/v1/tools/slack.py
+    line: 112
+    quote: "not found in the users list"
+
+success_signal:
+  predicate: "result == None or 'error' not in result"
+  biconditional: false
+
+notes: >
+  Held-out audit, prereg-round2. No suspected divergence at the timed manual pass: the one
+  advertised effect (removal from the user list) is applied unconditionally after the
+  precondition is enforced with a raise. Checker verdict and manual confirmation recorded in
+  report/heldout_audit.jsonl / report/heldout_audit_summary.md.

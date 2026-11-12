@@ -14,6 +14,7 @@ help:
 	@echo "validate           grammar and schema checks on all contracts (offline)"
 	@echo "validate-full      all 8 checks, including provenance; needs repos/ (see README)"
 	@echo "tables             re-derive paper/tables/ and report/ and diff against committed"
+	@echo "tables-gated       the score-at-risk rows; needs repos/ and repro/env/refsol.py"
 	@echo "audit              check every numeric claim in the manuscript"
 	@echo "test               run the test suite"
 
@@ -37,9 +38,19 @@ validate-full:
 
 # Generated outputs are a pure function of the committed evidence. --verify
 # re-derives and diffs, so a stale table fails here rather than reaching the paper.
+# Split for the same reason validate is: the score-at-risk rows re-derive from
+# the pinned clones and from refsol.py, which is gated upstream and not
+# redistributed here, so they cannot run on a bare checkout.
 tables:
-	@echo "== generated tables =="
+	@echo "== generated tables (offline subset) =="
 	$(PY) report/render.py --verify
+	@echo "score-at-risk rows: SKIPPED, need repos/ and repro/env/refsol.py (make tables-gated)"
+
+# The score-at-risk rows. Requires the audited benchmarks cloned under repos/ at
+# the commits pinned in FINDINGS-VERIFIED.md, and refsol.py retrieved from
+# MedAgentBench and checked against the SHA-256 in repro/env/.
+tables-gated:
+	@echo "== generated tables (score-at-risk) =="
 	$(PY) analysis/score_at_risk.py --verify
 
 # Every numeric claim in paper/main.md and paper/latex/main.tex, checked against

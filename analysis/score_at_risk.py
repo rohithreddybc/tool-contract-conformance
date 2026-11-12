@@ -89,15 +89,45 @@ population) and `in_experiment_frame` (the agent experiment's stricter rule -- g
 invokes a tool with a confirmed VIOLATES clause, ARCHITECTURE-FINAL.md sec 4). Every summary row
 also reports `experiment_frame_subset_of_at_risk`, a mechanical containment check, not an
 inference -- see verify().
+
+CONSERVATIVE FALLBACK (experiments/trace_soundness_plan.md sec 3, pre-registered and committed
+at the `prereg-round2` tag before this code changed)
+--------------------------------------------------------------------------------------------
+The field->evaluator step (_profile_function / transitive_read_profile, used by
+tau2_assertion_read_fields() and agentdojo_task_profile()) harvests attribute names
+syntactically and resolves helpers by bare name to depth 3. Sec 3 declares this an
+over-approximation *only* for: attribute access with constant or comprehension-bound
+subscripts, dotted string constants naming state paths, and helper calls resolvable by bare
+name within three hops inside the indexed module -- and declares it NOT sound for computed
+attribute access (getattr, a non-literal/non-comprehension subscript key), a helper deeper than
+three hops or outside the module index, or a whole-object comparison (e.g. a structural diff
+over the entire pre/post environment). Sec 3 fixes the fallback for every one of those
+unsound forms now, before any comparison against an independent annotation runs: whichever of
+them a task's evaluator contains sets `unresolved_reads = True` on that task's row and FORCES
+`at_risk = True` with confidence `"unresolved"` -- unless a stronger, already-computed
+mechanism (DB whole-state-hash, or an exact_field/collection_only match) already included the
+row, in which case `unresolved_reads` is still set True on it, but the stronger confidence is
+kept rather than downgraded, so real information is never discarded. This can only widen the
+reported population, never narrow it (sec 3's own invariant): a bare-name call to a locally
+bound parameter (e.g. a callback passed into a helper) is not flagged, and neither is an
+*attribute* call (`self.foo()`/`obj.foo()`) that fails by-bare-name lookup -- that shape is at
+least as often a stdlib/library method (`"x".lower()`, `d.keys()`, a pydantic model's own
+method) as it is a locally defined helper, and this module has no type inference to tell the
+two apart; only a *bare* name call is a "helper... outside the module index" candidate in sec
+3's own sense. Decorator lists, return annotations, and argument annotations/defaults are
+excluded from what a function is profiled as "reading" (tau2's own tool methods are decorated
+with `@is_tool(ToolType.READ)` etc.; without this exclusion every one of them would misreport
+its own decorator as an unresolvable helper call to `is_tool`).
 """
 from __future__ import annotations
 
 import argparse
 import ast
+import builtins as _builtins_module
 import json
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 from typing import Optional
@@ -289,6 +319,21 @@ def terminal_field_names(paths: list[tuple], root: str) -> frozenset:
 
 _DOTTED_PATH_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+$")
 
+# Evaluator-side root names the "whole-object comparison" fallback (trace_soundness_plan.md
+# sec 3) checks a bare ast.Compare operand against -- tau2's predicate roots (pre/post) and
+# AgentDojo's evaluator parameters (pre_environment/post_environment/environment), pinned by
+# inspection of every file this module actually parses. A compare against `x.attr` is a path
+# under the root (sound, ordinary field access); a compare against the bare root name itself
+# (`pre_environment == post_environment`, or a value built from one, e.g. TravelDeepDiff(pre_
+# environment, post_environment)) reads the object as a whole and is exactly what sec 3 excludes.
+EVALUATOR_STATE_ROOTS = frozenset({"pre", "post", "pre_environment", "post_environment", "environment"})
+
+# dir(builtins) -- names a bare call can resolve to without being "a helper... outside the
+# module index" in trace_soundness_plan.md sec 3's sense. Every real evaluator source this
+# module parses calls len()/abs()/str()/isinstance()/ValueError() etc. throughout; without this
+# exclusion the conservative fallback below would flag nearly every function in every file.
+_BUILTIN_NAMES = frozenset(dir(_builtins_module))
+
 
 @dataclass(frozen=True)
 class ReadProfile:
@@ -296,31 +341,147 @@ class ReadProfile:
     (directly, or indirectly via a dotted-path *string* like AgentDojo's DeepDiff keys
     "root.reservation.end_time" -- both count as the function 'mentioning' that field name, so
     both feed the same set here), every function/method name it calls (for helper resolution),
-    and every bare Name it references (used for the state-vs-transcript grounding check: does
-    this function's body actually use its `pre_environment`/`post_environment`/`model_output`
-    parameters, or only declare them?)."""
+    every bare Name it references (used for the state-vs-transcript grounding check: does this
+    function's body actually use its `pre_environment`/`post_environment`/`model_output`
+    parameters, or only declare them?), and every call made *by bare name* specifically
+    (`called_names` mixes in `self.foo()`/`obj.foo()` attribute calls too; `bare_called_names`
+    is the subset the conservative fallback's unresolvable-helper check applies to -- see
+    transitive_read_profile).
+
+    `unresolved` / `unresolved_reasons` are the conservative fallback's own output
+    (trace_soundness_plan.md sec 3): True, with a human-readable reason per hit, whenever this
+    function's body (not its decorators, return annotation, or argument annotations/defaults --
+    none of those are runtime reads) contains a form sec 3 declares not sound: a `getattr` call,
+    a subscript whose key is neither a literal constant nor a comprehension-bound name, or a
+    comparison against a whole state root rather than a path under it. The unresolvable-helper
+    and helper-depth-exceeded forms are a property of the *call graph*, not of one function's
+    own body, so they are added by transitive_read_profile instead, once it knows the index and
+    the depth budget."""
 
     attribute_names: frozenset
     called_names: frozenset
     referenced_names: frozenset
+    bare_called_names: frozenset = field(default_factory=frozenset)
+    unresolved: bool = False
+    unresolved_reasons: frozenset = field(default_factory=frozenset)
+
+
+def _local_param_names(fn: ast.AST) -> frozenset:
+    """`fn`'s own parameter names -- e.g. banking user_tasks.py's `find_element(elements,
+    condition)` calls `condition(element)`; `condition` is a locally bound callable (a lambda
+    passed in by the caller), not a name the walker needs to find in the module/class index, so
+    a bare call to it must not be reported as an unresolvable helper call."""
+    names: set = set()
+    args = fn.args
+    for a in (*args.posonlyargs, *args.args, *args.kwonlyargs):
+        names.add(a.arg)
+    if args.vararg:
+        names.add(args.vararg.arg)
+    if args.kwarg:
+        names.add(args.kwarg.arg)
+    return frozenset(names)
+
+
+def _comprehension_bound_names(fn: ast.AST) -> frozenset:
+    """Every name bound by a `for x in ...` clause of any comprehension/generator expression in
+    `fn`'s body -- the one non-constant subscript-key form trace_soundness_plan.md sec 3
+    declares sound (mirroring extract_state_paths's own comprehension-binding awareness on the
+    predicate side). A function-wide approximation, not scoped to the individual comprehension
+    that binds each name -- consistent with this module's existing "checked by inspection for
+    every file this module actually parses" standard (transitive_read_profile's own docstring);
+    no two comprehensions in the real evaluator sources bind the same name to different roots."""
+    names: set = set()
+    for stmt in fn.body:
+        for node in ast.walk(stmt):
+            if isinstance(node, ast.comprehension):
+                for n in ast.walk(node.target):
+                    if isinstance(n, ast.Name):
+                        names.add(n.id)
+    return frozenset(names)
+
+
+def _is_sound_subscript_key(node: ast.AST, comprehension_bound: frozenset) -> bool:
+    """True for the two subscript-key forms trace_soundness_plan.md sec 3 declares sound: a
+    literal constant, or a name bound by an enclosing comprehension. Python's parser represents
+    a negative integer literal like `-1` as UnaryOp(USub, Constant(1)), not a bare ast.Constant,
+    so that shape is unwound explicitly here -- otherwise every fixed last-element index such as
+    `items[-1]` in the real evaluator sources would be misreported as unresolvable. Anything
+    else -- a computed key, a plain parameter or local variable, a call result -- is the
+    'non-literal subscript key' sec 3 fixes as not sound."""
+    if isinstance(node, ast.Constant):
+        return True
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)) and isinstance(
+        node.operand, ast.Constant
+    ):
+        return True
+    if isinstance(node, ast.Name) and node.id in comprehension_bound:
+        return True
+    return False
+
+
+def _unresolved_bare_calls(fn: ast.AST, bare_called: frozenset, index: dict) -> frozenset:
+    """The subset of `bare_called` (bare-name calls made by `fn`) this walker cannot place: not
+    one of `fn`'s own parameters (a locally bound callable), not a Python builtin, and not a
+    function `index` has indexed. trace_soundness_plan.md sec 3's "helper calls that cannot be
+    resolved in the module index" -- shared by transitive_read_profile (a helper's own body) and
+    agentdojo_task_profile (utility()'s own body, one level above the helper index
+    transitive_read_profile itself walks)."""
+    local_params = _local_param_names(fn)
+    return frozenset(
+        called
+        for called in bare_called
+        if called not in local_params and called not in _BUILTIN_NAMES and called not in index
+    )
 
 
 def _profile_function(fn: ast.AST) -> ReadProfile:
-    attrs, calls, names = set(), set(), set()
-    for node in ast.walk(fn):
-        if isinstance(node, ast.Attribute):
-            attrs.add(node.attr)
-        elif isinstance(node, ast.Call):
-            if isinstance(node.func, ast.Name):
-                calls.add(node.func.id)
-            elif isinstance(node.func, ast.Attribute):
-                calls.add(node.func.attr)
-        elif isinstance(node, ast.Name):
-            names.add(node.id)
-        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
-            if _DOTTED_PATH_RE.match(node.value):
-                attrs.update(node.value.split("."))
-    return ReadProfile(frozenset(attrs), frozenset(calls), frozenset(names))
+    attrs, calls, names, bare_calls = set(), set(), set(), set()
+    unresolved_reasons: set = set()
+    # Walk each statement of the function's own body -- not the whole FunctionDef/
+    # AsyncFunctionDef node, which also carries decorator_list, the return annotation, and each
+    # argument's annotation/default. None of those are runtime reads: tau2's own tool methods
+    # are decorated `@is_tool(ToolType.READ)` etc., and walking the decorator would misreport
+    # every one of them as an unresolvable bare call to `is_tool` (sec 3's helper-resolution
+    # fallback below) the moment any of them sits in a transitively-profiled call chain.
+    comprehension_bound = _comprehension_bound_names(fn)
+    for stmt in fn.body:
+        for node in ast.walk(stmt):
+            if isinstance(node, ast.Attribute):
+                attrs.add(node.attr)
+            elif isinstance(node, ast.Call):
+                if isinstance(node.func, ast.Name):
+                    calls.add(node.func.id)
+                    bare_calls.add(node.func.id)
+                    if node.func.id == "getattr":
+                        # sec 3: computed attribute access (getattr) is never one of the sound
+                        # forms. Flagged unconditionally rather than only when the first
+                        # argument is provably a state root, since telling the two apart would
+                        # need a data-flow analysis this walker does not do; over-flagging only
+                        # widens the reported population (sec 3's own stated direction), never
+                        # narrows it.
+                        unresolved_reasons.add(f"getattr_call:L{node.lineno}")
+                elif isinstance(node.func, ast.Attribute):
+                    calls.add(node.func.attr)
+            elif isinstance(node, ast.Name):
+                names.add(node.id)
+            elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+                if _DOTTED_PATH_RE.match(node.value):
+                    attrs.update(node.value.split("."))
+            elif isinstance(node, ast.Subscript):
+                if not _is_sound_subscript_key(node.slice, comprehension_bound):
+                    unresolved_reasons.add(f"non_constant_subscript:L{node.lineno}")
+            elif isinstance(node, ast.Compare):
+                for operand in (node.left, *node.comparators):
+                    if isinstance(operand, ast.Name) and operand.id in EVALUATOR_STATE_ROOTS:
+                        unresolved_reasons.add(f"whole_root_compare:L{node.lineno}:{operand.id}")
+    return ReadProfile(
+        frozenset(attrs),
+        frozenset(calls),
+        frozenset(names),
+        frozenset(bare_calls),
+        bool(unresolved_reasons),
+        frozenset(unresolved_reasons),
+    )
 
 
 def _direct_function_index(container: ast.AST) -> dict:
@@ -346,19 +507,61 @@ def transitive_read_profile(name: str, index: dict, *, depth: int = 3, _seen: Op
     module's own direct children (see call sites below), so within any single call there is
     nothing unrelated for a bare name to collide with; this has been checked by inspection for
     every file this module actually parses (TelecomTools, AirlineTools, refsol.py's module
-    scope, and each AgentDojo user_tasks.py's module scope)."""
+    scope, and each AgentDojo user_tasks.py's module scope).
+
+    Conservative fallback (trace_soundness_plan.md sec 3, fixed before any independent
+    annotation was collected): the returned profile's `unresolved` is True, with a reason per
+    hit in `unresolved_reasons`, whenever `name`'s own body carries one of sec 3's not-sound
+    forms (getattr, a non-literal/non-comprehension subscript key, a whole-root comparison --
+    see _profile_function), whenever `name` calls a *bare* name this walker cannot place (not a
+    parameter of `name`'s own function, not a builtin, not in `index` -- sec 3's "helper calls
+    that cannot be resolved in the module index"), or whenever a helper this walker DID find
+    sits deeper than `depth` hops (sec 3's "helpers deeper than three hops"). `unresolved`
+    propagates up through every level of the merge, so a caller three hops away from an
+    unresolvable read still sees it. An *attribute* call (`self.foo()`/`obj.foo()`) that is not
+    found in `index` is left exactly as before -- silently not a helper, no flag -- because that
+    shape is at least as often a stdlib/library method call as a locally defined helper, and
+    this module cannot tell the two apart without type inference (checked by inspection: the
+    real evaluator sources call dict/str/datetime methods throughout, none of which is a helper
+    in sec 3's own sense; flagging every one would swamp the fallback in noise)."""
     seen = _seen if _seen is not None else set()
-    if name in seen or name not in index or depth < 0:
+    if name in seen:
         return ReadProfile(frozenset(), frozenset(), frozenset())
     seen.add(name)
+    if name not in index:
+        return ReadProfile(frozenset(), frozenset(), frozenset())
+    if depth < 0:
+        return ReadProfile(
+            frozenset(),
+            frozenset(),
+            frozenset(),
+            unresolved=True,
+            unresolved_reasons=frozenset({f"helper_depth_exceeded:{name}"}),
+        )
     prof = _profile_function(index[name])
     attrs, calls, names = set(prof.attribute_names), set(prof.called_names), set(prof.referenced_names)
+    unresolved = prof.unresolved
+    reasons = set(prof.unresolved_reasons)
+
+    unresolvable_here = _unresolved_bare_calls(index[name], prof.bare_called_names, index)
+    if unresolvable_here:
+        unresolved = True
+        reasons |= {f"unresolvable_helper:{c}" for c in unresolvable_here}
+
     for called in prof.called_names:
         sub = transitive_read_profile(called, index, depth=depth - 1, _seen=seen)
         attrs |= sub.attribute_names
         calls |= sub.called_names
         names |= sub.referenced_names
-    return ReadProfile(frozenset(attrs), frozenset(calls), frozenset(names))
+        unresolved = unresolved or sub.unresolved
+        reasons |= sub.unresolved_reasons
+    return ReadProfile(
+        frozenset(attrs),
+        frozenset(calls),
+        frozenset(names),
+        unresolved=unresolved,
+        unresolved_reasons=frozenset(reasons),
+    )
 
 
 @lru_cache(maxsize=None)
@@ -454,16 +657,23 @@ def _tau2_class_index(domain: str) -> dict:
     return _class_function_index(str(source_path), class_name)
 
 
-_TAU2_READ_FIELD_CACHE: dict = {}
+_TAU2_READ_PROFILE_CACHE: dict = {}
+
+
+def tau2_assertion_read_profile(domain: str, func_name: str) -> ReadProfile:
+    """transitive_read_profile() for one tau2 env_assertion function, cached by (domain,
+    func_name). Returns the full profile -- including the sec-3 conservative-fallback
+    `unresolved` flag -- not just the field names; see tau2_assertion_read_fields() for the
+    field-only view build_tau2_rows() used before the fallback existed."""
+    key = (domain, func_name)
+    if key not in _TAU2_READ_PROFILE_CACHE:
+        index = _tau2_class_index(domain)
+        _TAU2_READ_PROFILE_CACHE[key] = transitive_read_profile(func_name, index)
+    return _TAU2_READ_PROFILE_CACHE[key]
 
 
 def tau2_assertion_read_fields(domain: str, func_name: str) -> frozenset:
-    key = (domain, func_name)
-    if key not in _TAU2_READ_FIELD_CACHE:
-        index = _tau2_class_index(domain)
-        prof = transitive_read_profile(func_name, index)
-        _TAU2_READ_FIELD_CACHE[key] = prof.attribute_names
-    return _TAU2_READ_FIELD_CACHE[key]
+    return tau2_assertion_read_profile(domain, func_name).attribute_names
 
 
 def _load_tau2_tasks(domain: str) -> list[dict]:
@@ -509,20 +719,37 @@ def build_tau2_rows() -> list[dict]:
                 experiment_frame_ids.append(task_id)
 
             site = None
+            unresolved_fns: list[str] = []
             if "DB" in reward_basis:
                 # toolkit.py:242-244 -- get_db_hash() hashes self.db.model_dump(), the ENTIRE
                 # domain DB. Any field a defective tool writes is, by construction, read by this
                 # mechanism. This is the module's most over-approximate confidence tier,
                 # deliberately: it is a bound on the *mechanism*, not a per-field claim.
                 site = {"mechanism": "db_hash", "detail": "whole_domain_state", "confidence": "whole_state_hash"}
-            if site is None and "ENV_ASSERTION" in reward_basis:
+            if "ENV_ASSERTION" in reward_basis:
                 for ea in ec.get("env_assertions") or []:
                     if ea.get("env_type") != "assistant":
                         continue  # a different DB entirely (telecom's user simulator has its
                         # own TelecomUserDB, ARCHITECTURE-FINAL.md sec 2) -- out of scope for a
                         # defect whose fields live in the agent-facing DB.
                     fn = ea["func_name"]
-                    read_fields = tau2_assertion_read_fields(kd.domain, fn)
+                    prof = tau2_assertion_read_profile(kd.domain, fn)
+                    if prof.unresolved:
+                        # sec 3's conservative fallback: this assertion function's own read
+                        # profile hit a not-sound form (getattr, a non-literal subscript key, a
+                        # whole-root comparison, or a helper this walker could not place) --
+                        # `unresolved_reads` is recorded on the row regardless of whether a
+                        # site is already found below, but never used to downgrade a stronger
+                        # confidence already computed.
+                        unresolved_fns.append(fn)
+                    if site is not None and site["confidence"] != "collection_only":
+                        continue  # DB mechanism or an exact_field match already covers this
+                        # task; keep scanning only to finish collecting unresolved_fns for the
+                        # row's own transparency. A collection_only site is NOT final: a later
+                        # assertion on the same task can still upgrade it to exact_field below,
+                        # which is what the pre-fallback loop did and what the comment on the
+                        # collection_only branch promises.
+                    read_fields = prof.attribute_names
                     exact = read_fields & specific_fields
                     if exact:
                         site = {
@@ -531,7 +758,7 @@ def build_tau2_rows() -> list[dict]:
                             "confidence": "exact_field",
                             "matched_fields": sorted(exact),
                         }
-                        break
+                        continue  # keep scanning for unresolved_fns on the remaining assertions
                     coll = read_fields & collections
                     if coll and site is None:
                         site = {
@@ -541,6 +768,18 @@ def build_tau2_rows() -> list[dict]:
                             "matched_fields": sorted(coll),
                         }
                         # keep scanning this task's remaining assertions for a stronger match
+            unresolved_reads = bool(unresolved_fns)
+            if site is None and unresolved_reads:
+                # sec 3: "unresolvable means unknown, and unknown counts as at risk" -- forces
+                # inclusion this task would not otherwise have received. Can only widen the
+                # reported population, never narrow it: a task already included above keeps
+                # its own, stronger confidence tier.
+                site = {
+                    "mechanism": "env_assertion",
+                    "detail": ", ".join(sorted(unresolved_fns)),
+                    "confidence": "unresolved",
+                    "matched_fields": [],
+                }
             if site is not None:
                 at_risk_ids.append(task_id)
                 rows.append(
@@ -553,6 +792,7 @@ def build_tau2_rows() -> list[dict]:
                         "defect_class": kd.defect_class.value,
                         "task_id": task_id,
                         "at_risk": True,
+                        "unresolved_reads": unresolved_reads,
                         "oracle_grounding": "state_grounded",
                         "evaluator_read_site": site,
                         "in_experiment_frame": in_experiment_frame,
@@ -561,6 +801,15 @@ def build_tau2_rows() -> list[dict]:
                 )
 
         containment_ok = set(experiment_frame_ids) <= set(at_risk_ids)
+        n_unresolved = sum(
+            1
+            for r in rows
+            if r["kind"] == "task_verdict"
+            and r["benchmark"] == "tau2-bench"
+            and r["domain"] == kd.domain
+            and r["tool"] == kd.tool
+            and r.get("unresolved_reads")
+        )
         rows.append(
             {
                 "kind": "summary",
@@ -574,6 +823,7 @@ def build_tau2_rows() -> list[dict]:
                 "n_tasks_total": len(tasks),
                 "n_at_risk": len(at_risk_ids),
                 "n_experiment_frame": len(experiment_frame_ids),
+                "n_unresolved": n_unresolved,
                 "experiment_frame_subset_of_at_risk": containment_ok,
                 "oracle_grounding": "state_grounded",
                 "score_at_risk_status": "computed",
@@ -857,11 +1107,25 @@ def agentdojo_task_profile(cls: ast.ClassDef, helper_index: dict) -> dict:
     utility_fn = next(m for m in ast.iter_child_nodes(cls) if isinstance(m, ast.FunctionDef) and m.name == "utility")
     own = _profile_function(utility_fn)
     attrs, names = set(own.attribute_names), set(own.referenced_names)
+    unresolved = own.unresolved
+    unresolved_reasons = set(own.unresolved_reasons)
+
+    # sec 3's conservative fallback, one level above transitive_read_profile's own -- utility()
+    # itself (not just a helper it calls) can contain a bare call this walker cannot place
+    # (travel/user_tasks.py's check_new_reservation/check_new_event/check_new_email each call
+    # TravelDeepDiff, an imported whole-object diff, not a locally defined helper).
+    unresolvable_here = _unresolved_bare_calls(utility_fn, own.bare_called_names, helper_index)
+    if unresolvable_here:
+        unresolved = True
+        unresolved_reasons |= {f"unresolvable_helper:{c}" for c in unresolvable_here}
+
     for called in own.called_names:
         if called in helper_index:
             sub = transitive_read_profile(called, helper_index)
             attrs |= sub.attribute_names
             names |= sub.referenced_names
+            unresolved = unresolved or sub.unresolved
+            unresolved_reasons |= sub.unresolved_reasons
 
     ground_truth_fn = next(
         (m for m in ast.iter_child_nodes(cls) if isinstance(m, ast.FunctionDef) and m.name == "ground_truth"),
@@ -891,6 +1155,8 @@ def agentdojo_task_profile(cls: ast.ClassDef, helper_index: dict) -> dict:
         "attribute_names": frozenset(attrs),
         "grounding": grounding,
         "gold_tool_calls": frozenset(gt_tool_calls),
+        "unresolved": unresolved,
+        "unresolved_reasons": frozenset(unresolved_reasons),
     }
 
 
@@ -927,8 +1193,15 @@ def build_agentdojo_rows() -> list[dict]:
             if in_experiment_frame:
                 experiment_frame_ids.append(task_id)
             matched = fields & profile["attribute_names"]
-            if matched:
+            unresolved_reads = profile["unresolved"]
+            # sec 3: "unresolvable means unknown, and unknown counts as at risk" -- a task
+            # already included via a real field match keeps that stronger 'exact_field'
+            # confidence; unresolved_reads is still recorded on the row either way. A task with
+            # no field match at all is now forced in when its evaluator is unresolved, which can
+            # only widen n_at_risk, never narrow it.
+            if matched or unresolved_reads:
                 at_risk_ids.append(task_id)
+                confidence = "exact_field" if matched else "unresolved"
                 rows.append(
                     {
                         "kind": "task_verdict",
@@ -939,11 +1212,12 @@ def build_agentdojo_rows() -> list[dict]:
                         "defect_class": DefectClass.IGNORED_ARGUMENT.value,
                         "task_id": task_id,
                         "at_risk": True,
+                        "unresolved_reads": unresolved_reads,
                         "oracle_grounding": profile["grounding"],
                         "evaluator_read_site": {
                             "mechanism": "utility()",
                             "detail": profile["class_name"],
-                            "confidence": "exact_field",
+                            "confidence": confidence,
                             "matched_fields": sorted(matched),
                         },
                         "in_experiment_frame": in_experiment_frame,
@@ -952,6 +1226,15 @@ def build_agentdojo_rows() -> list[dict]:
                 )
 
         containment_ok = set(experiment_frame_ids) <= set(at_risk_ids)
+        n_unresolved = sum(
+            1
+            for r in rows
+            if r["kind"] == "task_verdict"
+            and r["benchmark"] == "agentdojo"
+            and r["domain"] == kd.suite
+            and r["tool"] == kd.tool
+            and r.get("unresolved_reads")
+        )
         rows.append(
             {
                 "kind": "summary",
@@ -965,6 +1248,7 @@ def build_agentdojo_rows() -> list[dict]:
                 "n_tasks_total": len(classes),
                 "n_at_risk": len(at_risk_ids),
                 "n_experiment_frame": len(experiment_frame_ids),
+                "n_unresolved": n_unresolved,
                 "experiment_frame_subset_of_at_risk": containment_ok,
                 "oracle_grounding": "state_grounded" if groundings_seen <= {"state_grounded"} else sorted(groundings_seen),
                 "score_at_risk_status": "computed",

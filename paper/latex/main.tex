@@ -1,113 +1,40 @@
-% main.tex: IEEE BigData 2026 (Intelligent Data Mining special session)
-% Converted from paper/main.md, then cut to the venue's hard 10-page limit,
-% first on 2026-08-29 (14->13pp) and again on 2026-08-29 (13->11pp) by
-% relocating mechanism to the deposited artifact rather than deleting claims.
-% Every number, citation key, file path, line number, and commit hash is
-% unchanged from paper/main.md. No claim, number, limitation, or disposal
-% was cut across any pass: every one of the ten Threats to Validity
-% limitations, every prior-work disposal, and every headline result survives
-% in full; only supporting mechanics were deduplicated, compressed, or moved.
-%
-% 2026-09-03/04: Tranche 1 of a co-author-driven structural restructure
-% (RESTRUCTURE-PLAN.md, response to MEETING-2026-09-02-WANG.md) eliminated
-% all em dashes, rewrote the abstract to a five-part order, rewrote the
-% introduction to add the challenge statement, and converted bold paragraph
-% leads/step numbering to plain structure. See git history for that pass.
-%
-% 2026-09-05: Tranche 2, this pass. Converted all hard-coded \S\,<roman>
-% cross-references to \label/\ref pairs (own prior commit, so renumbering
-% below is caught by the compiler rather than by a human re-reading 62
-% references). Restructured the ten sections above into the canonical
-% six-section shape: Introduction, Related Work, Notations and Preliminaries
-% (absorbing the former standalone Background/Instrument section), Method
-% (absorbing the former Contract Specification, Conformance Checker, and the
-% methodological half of Score-at-Risk Dependency Analysis as three lettered
-% subsections), Experiments (absorbing the former Detector Validation and
-% Findings sections' RESULTS, the score-at-risk RESULTS, the annotator
-% agreement study, Threats to Validity, and the data-availability statement,
-% as seven lettered subsections), and Conclusion. Related Work was rewritten
-% to three lettered subsections per the literature search recorded in
-% report/lit-tool-completion-verification.md (verified 2026-09-05): (A) how
-% agent benchmarks grade tool tasks, (B) the separate literature that verifies
-% task completion against state and the two closest related works to this paper's
-% own claim, (C) the contract/API-testing lineage. Table I (prior-work
-% disposals) was compressed from nine rows to six, led by Agent-Diff and Gao
-% and Zhou, with the remaining four disposals folded into one-sentence prose
-% inside the subsection matching their theme; every one of the original
-% thirteen disposal citation keys remains cited, nothing was dropped. Two
-% TikZ figures were added: a page-1 concept figure merging Wang's requested
-% "shape of the idea" diagram with the three-layer positioning diagram this
-% draft had previously only sketched in a comment, replacing the page-1 code
-% listing; and a methodology-overview figure at the head of Method, whose
-% stage order matches Method's subsection order. Data availability moved from
-% the Conclusion into Experiments, immediately after Implementation Details.
-% Every cross-reference above was walked by hand after the section merge:
-% references that pointed to two now-merged sections were collapsed to one,
-% and the "Use of AI tools" paragraph's four-way section list was rewritten
-% rather than mechanically relabeled, since a mechanical substitution would
-% have produced a nonsensical repeated citation. paper/main.md mirrors this
-% restructure at the same fidelity as tranche 1's mirroring of the abstract,
-% introduction, and conclusion.
 
+\PassOptionsToPackage{table}{xcolor}
+\pdfminorversion=4
 \documentclass[conference]{IEEEtran}
 
 \usepackage{graphicx}
+\usepackage{microtype}
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{booktabs}
 \usepackage{makecell}
+\usepackage{array}
 \usepackage{listings}
 \usepackage{xcolor}
 \usepackage{balance}
 \usepackage{url}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,calc}
-% hyperref must be loaded last
-\usepackage[hidelinks]{hyperref}
+\usepackage{fontawesome5}
+\usepackage[draft,hidelinks,bookmarks=false]{hyperref}
 
-% =====================================================================
-% Placeholder macro. Every [Nk: artifact] marker in the Markdown draft
-% and every NOT-YET-DRAFTED section stub is rendered in red so that no
-% one can compile this file and mistake it for a finished paper.
-% =====================================================================
-\newcommand{\pending}[2]{\textcolor{red}{[#1: #2]}}
-\newcommand{\pendingblock}[1]{\par\smallskip\noindent\textcolor{red}{\itshape #1}\par\smallskip}
-% Breakable separator for long \texttt{} file paths in narrow table columns:
-% permits a line break with no visible hyphen, unlike ordinary text.
+\definecolor{tblhead}{rgb}{0.859,0.902,0.961}
+\definecolor{tblalt}{rgb}{0.953,0.953,0.953}
+\definecolor{tbltotal}{rgb}{0.902,0.929,0.973}
+
 \newcommand{\brk}{\allowbreak\hspace{0pt}}
 
-% =====================================================================
-% Review mark-up. This file is the single maintained source and ships with
-% \reviewtrue, so comments are always visible. Flip to \reviewfalse only to
-% build the submission PDF. \reviewtrue prints Zichong's comments (verbatim, as sent
-% on the Overleaf draft) and our replies; \reviewfalse compiles the
-% submission copy, in which both are invisible and the page count is
-% unaffected. Do not edit the text inside \zichong{}: it is his wording.
-% =====================================================================
-\newif\ifreview
-\reviewtrue
-\newcommand{\zichong}[1]{\ifreview{\color{blue}{\small\bf\sf [Zichong: #1]}}\fi}
-\newcommand{\response}[1]{\ifreview{\color{teal}{\small\sf [Response: #1]}}\fi}
-
-
-% =====================================================================
-% Typesetting tightened for the 10-page limit (page-budget pass, 2026-08-29):
-% denser table rows/columns and reduced float spacing. No prose, number, or
-% claim is affected by anything in this block.
-% =====================================================================
-\renewcommand{\arraystretch}{0.72}
+\renewcommand{\arraystretch}{0.68}
 \setlength{\tabcolsep}{2pt}
 \setlength{\abovecaptionskip}{1.5pt plus 1pt minus 1pt}
 \setlength{\belowcaptionskip}{0.5pt}
-\setlength{\textfloatsep}{4pt plus 2pt minus 2pt}
-\setlength{\floatsep}{2pt plus 2pt minus 2pt}
-\setlength{\intextsep}{2pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{2pt plus 1pt minus 1pt}
+\setlength{\floatsep}{1pt plus 1pt minus 1pt}
+\setlength{\intextsep}{1pt plus 1pt minus 1pt}
+\setlength{\dbltextfloatsep}{4pt plus 1pt minus 1pt}
+\setlength{\dblfloatsep}{3pt plus 1pt minus 1pt}
 
-% =====================================================================
-% listings configuration: kept for \lstinline uses in the findings table;
-% the page-1 \begin{lstlisting} block itself was removed in this pass and
-% replaced by Fig.~1 (RESTRUCTURE-PLAN.md \S\,5.1, task 7 below).
-% =====================================================================
 \lstdefinestyle{pytool}{
   language=Python,
   basicstyle=\ttfamily\scriptsize,
@@ -137,532 +64,456 @@
 \large An Executable-Contract Audit of Tool-Using Agent Environments}
 
 \author{
-\IEEEauthorblockN{Rohith Reddy}
-\IEEEauthorblockA{Florida International University\\ Miami, FL, USA}
-\and
-\IEEEauthorblockN{Zichong Wang}
-\IEEEauthorblockA{Florida International University\\ Miami, FL, USA}
-\and
-\IEEEauthorblockN{Wenbin Zhang}
-\IEEEauthorblockA{Florida International University\\ Miami, FL, USA}
+\IEEEauthorblockN{Rohith Reddy Bellibatlu, Zichong Wang, Wenbin Zhang}
+\IEEEauthorblockA{Florida International University, Miami, FL, USA}
 }
 
 \maketitle
 
-% =======================================================================
-% ABSTRACT
-% =======================================================================
-% Rewritten 2026-09-04 to the five-part order agreed with the co-author
-% (stakes, gap, why the gap is serious, our approach, setting and headline
-% result): see RESTRUCTURE-PLAN.md W1 and MEETING-2026-09-02-WANG.md S1.
-% Every number, bound, and denominator below is unchanged from the prior
-% drafted abstract; only the surrounding argument and its order changed.
-% No "must"; no prevalence language (T4). The scope pointer at the end now
-% targets \S\,\ref{sec:experiments} (Threats folded in there as \S\,V.G;
-% \S\,\ref{sec:threats} no longer exists as its own section).
 \begin{abstract}
-Tool-using agents are entering settings where a wrong action carries real cost, and the benchmarks certifying them execute each call in simulation and grade what the call reports, assuming the tool did what its interface advertises. The audits we survey inspect tasks, gold solutions, and graders, never that assumption. A benchmark score is a published data product, and a defect beneath it is present on every rerun, so the exposure it creates travels with the number into every reuse. We treat each tool's advertised surfaces as an executable contract, check the implementation against it, and trace which task verdicts read state a defective tool should have written. Across 34 mutating tools in four benchmarks we confirm eight defect instances at pinned commits, one headline-eligible class in each, meaning one visible to the agent. Against injected defects the checker raised no false positive in 25 flags pooled from toy and real sites; its recall is low, and 29 of 33 misses trace to the probe corpus that drives the tools, not the taxonomy. The clearest case is a clinical benchmark whose interface tells the agent each write executed, under a no-write design its paper documents and its interface does not. Its grader takes that message as evidence, so its action success rate records whether a request was well formed, not whether any record changed. Two repairs follow: disclose a simplification on the surface the agent reads, and ground a write grader in state rather than in the tool's own success string.
+Large language model (LLM) agents are increasingly entering high-stakes domains such as healthcare, where reliable evaluation is essential for assessing their capabilities and safety. Existing agent benchmarks typically assume that simulated tools faithfully execute the operations described in their interfaces. However, violations of this assumption can undermine evaluation validity by allowing agents to receive credit for actions that were never performed. Despite growing attention to benchmark reliability, the benchmark-auditing taxonomies we survey contain no category for discrepancies between tool-reported outcomes and actual execution, while prior work on agent contracts generally focuses on specifying expected behavior rather than verifying benchmark tool implementations. To address this gap, we introduce a contract-based auditing framework that systematically examines whether tools in LLM agent benchmarks behave consistently with their agent-facing documentation, schemas, and execution messages. We further trace confirmed contract violations through benchmark evaluation logic to determine their potential impact on task outcomes. Applying our framework to four publicly available agent benchmarks, we confirm seven tool defects and one evaluator property with implications for evaluation validity. Notably, in a clinical agent benchmark, certain tools skip write operations by design while reporting successful execution to the agent, and the evaluator accepts these reported outcomes without verifying the underlying state changes. Consequently, the benchmark's reported action success rate reflects the correctness of submitted action requests rather than the successful completion of clinical operations. These findings reveal a source of evaluation error and highlight the importance of verifying tool execution semantics when assessing the reliability of LLM agents, particularly in safety-critical applications.
 \end{abstract}
 
 \begin{IEEEkeywords}
-large language models, autonomous agents, data quality, benchmarking, data provenance, conformance testing
-\end{IEEEkeywords} 
+large language models, autonomous agents, tool-using agents, benchmarking, benchmark validity, data quality, data provenance, conformance testing
+\end{IEEEkeywords}
 
-% \zichong{The opening does not consistently describe what the targeted benchmarks measure. It initially states that a benchmark scores an agent by executing tool calls and reading the resulting state. However, the main example concerns an evaluator that examines the agent's transcript rather than the resulting persistent state. This shifts the argument between two different evaluation designs and makes the claim about an assumption underlying every leaderboard position too broad.} \response{The introduction now says a benchmark grades what a call reports having done, either by reading the state it left or by reading the result it returned. That covers the transcript case, so the MedAgentBench example sits inside the class instead of beside it. Two later sentences still described evaluators as reading stored state only, one in the preliminaries and one in the conclusion. Both are fixed. The sentence about every leaderboard position now applies to that widened class, where it holds by definition: a benchmark that grades what a call reports having done is assuming the call did it.}
+ 
+ 
 
-
-% =======================================================================
-% I. INTRODUCTION
-% =======================================================================
 \section{Introduction}
 \label{sec:intro}
 
-Agentic benchmarks help decide which language models ship, and the agents they power are moving into settings where a mistaken action carries a real cost: managing a patient record, executing a financial transaction, or committing a change to a production codebase. A benchmark scores an agent by executing its tool calls against a simulated environment and grading what those calls report having done, whether by reading the state they left behind or by reading the results they returned. Either way, the grade assumes that each call did what its interface said, and that assumption sits underneath every leaderboard position and model-selection decision built on such a benchmark's number.
+Large language model (LLM) agents increasingly perform tasks through external tools, from web and application automation \cite{webarena24}, \cite{appworld24} to customer service \cite{tau2bench25}, security \cite{agentdojo24}, and healthcare \cite{medagentbench25}. Their capabilities and safety are commonly evaluated using benchmarks that simulate these environments. However, benchmark reliability depends not only on agent behavior and evaluator correctness, but also on whether simulated tools perform the actions their interfaces promise. When a tool reports successful execution without producing the corresponding state change, an agent may receive credit for a task that was never completed. Such discrepancies are particularly concerning in safety-critical settings, where reported success and actual execution have fundamentally different implications.\looseness=-1
 
-That assumption is fragile: LiveClawBench names, as its motivating problem, that agent-benchmark mocks are commonly ``reduced to endpoint-level stubs that remove sessions, artifacts, state transitions, and downstream side effects'' \cite{liveclawbench26}. The benchmark audits we survey examine task instructions, gold solutions, evaluation scripts, environment configurations, graders, and judges \cite{benchguard26}, \cite{aba26}, \cite{toolveritas26}, \cite{safeaudit26}. \zichong{The  revision still states that each audit stops one layer above the tool body and that none tests the interface-to-state-transition contract. The absence of a dedicated taxonomy category does not establish that a method never examines the corresponding behavior. Limiting the statement to four cited audits reduces its scope, but does not resolve this difference between the taxonomy claim and the claim about what those methods inspect.} \response{You are right that scoping the claim narrowed it without fixing it. The two claims needed separating, not shrinking. What we actually examined is their published category schemas, so that is now all the paragraph asserts: none carries a category for a success signal decoupled from the state it claims to have written, 27 categories mapped in the gate file. The sentence claiming those methods do not test the contract is gone, and the paragraph now says in so many words that a schema does not settle what a method would surface in practice. The layering sentence stays because it is about our object, not about their behaviour.} \response{All three are now scoped to the four audits we cite, and the figure caption names the two categories it means. What remains beyond that scoping is narrower and checkable: none of those taxonomies has a category for a success signal decoupled from state, 27 categories mapped in the gate file, which is a claim about their published schemas rather than about what they would have found.}
- What we can check of these is their published schemas, and none carries a category for a success signal decoupled from the state it claims to have written (\S\,\ref{sec:relwork}, 27 categories); whether they would surface one in practice is not something a schema settles. The layering is what makes the question live: a grader inspecting sandbox state inherits any defect in the tool that wrote it. Figure~\ref{fig:concept} puts that layering on a single write: the audits we survey read what the agent is told and what the grader scores, and the contract between them goes untested. 
- 
- \zichong{The stated scope of contract validation is inconsistent with the response about MedAgentBench. The response explicitly says that no contract exists for this benchmark and that its classification comes from manual inspection. The introduction nevertheless states, “For each mutating tool we author an executable contract,” followed by static and dynamic checking. Because MedAgentBench is the central example, this wording suggests that it underwent the described contract-based validation. The statement that seven findings were discovered manually does not resolve this ambiguity: manual discovery and the absence of subsequent executable validation are different facts.} \response{They are different facts and the introduction ran them together. It said we author a contract for each mutating tool and then check it statically and dynamically, which reads as a claim about all four benchmarks including the one that has no adapter. That sentence now names the split: the checker runs on the three benchmarks with adapters, and MedAgentBench's clauses are read by hand, which the experiments section already repeated at each of its findings. Saying seven findings were manual was never an answer to this, and we should not have treated it as one.} \response{We went back to their paper before changing anything. Section 2.4 says they send only GET requests so the environment does not need re-initialising, and 2.4.3 says a POST gets a JSON-loadable sanity check and is then reported to the agent as successful. That is a documented choice with a stated reason, so under our own criterion the missing write is not a defect. The paragraph says that now. What remains is what the criterion does catch. The tool returns an unqualified success string, nothing the agent can see discloses the design, and the write-task grader admits evidence only when it matches that string. One other claim rested on the old framing and is gone, the one about five prior audits, which our own gate file never supported. And because agent visibility now carries the finding, the paper says plainly that the validator's visibility check never ran on it: no contract exists for MedAgentBench, so that classification is a hand reading at the pinned commit.}
-
-
-One shipped benchmark exhibits the divergence directly. MedAgentBench \cite{medagentbench25} evaluates language-model agents against a simulated electronic health record, and its paper documents a deliberate simplification: only GET requests reach the environment, and a POST instead receives a JSON-loadable sanity check after which the harness ``indicate[s] success of execution to the agent system'' (\S\,2.4, \S\,2.4.3 of that paper). Nothing the agent reads carries that disclosure. The prompt template states call syntax only, and the tool schemas are translated from FHIR, the clinical-records interchange standard. The branch handling every write parses the payload into a local variable and never reads it again (\texttt{src/server/tasks/medagentbench/\_\_init\_\_.py}, lines 85--91 at commit \texttt{9926011}). It injects into the agent's transcript the unqualified string ``POST request accepted and executed successfully.'' No code in the repository performs the write (\texttt{git grep send\_post\_request} returns nothing at the pinned commit; \texttt{FINDINGS-VERIFIED.md}). The defect this paper reports is therefore not the missing write, which the maintainers chose and documented, but the agent-visible claim that it happened. The benchmark's own write-task grader then relies on that claim as its evidence of record (Fig.~\ref{fig:concept}; \S\,\ref{sec:experiments}).
+This problem can arise from the simplifications commonly used to construct agent benchmarks. As noted by LiveClawBench \cite{liveclawbench26}, benchmark mocks may omit sessions, artifacts, state transitions, and downstream side effects. While simplification is often necessary, it becomes problematic when simulated behavior contradicts what the agent is told. For example, MedAgentBench documents in \S\,2.4 of its paper that only GET requests reach its simulated electronic health record, yet parseable write requests return ``POST request accepted and executed successfully'' (our Fig.~\ref{fig:concept}). Its write-task evaluator uses this response as evidence of success, even though no record is modified. The defect is not the documented absence of write functionality, but the misleading success signal. Consequently, the reported action success rate reflects whether the agent submitted the expected payload rather than whether the intended clinical action occurred.\looseness=-1
 
 \begin{figure}[t]
 \centering
 \resizebox{\columnwidth}{!}{%
 \begin{tikzpicture}[
-  font=\footnotesize,
-  panel/.style={rounded corners=3pt, align=left, inner sep=4pt, line width=0.6pt},
+  font=\scriptsize,
+  panel/.style={rounded corners=2pt, align=left, inner sep=3pt, line width=0.5pt},
   told/.style={panel, draw=blue!55!black, fill=blue!7},
   does/.style={panel, draw=red!55!black, fill=red!5},
-  midbox/.style={panel, draw=blue!55!black, fill=blue!4, align=left},
-  okbox/.style={panel, draw=green!45!black, fill=green!7, align=left},
-  nobox/.style={panel, draw=red!55!black, fill=red!6, align=left},
+  midbox/.style={panel, draw=blue!55!black, fill=blue!4},
+  okbox/.style={panel, draw=green!45!black, fill=green!7},
+  nobox/.style={panel, draw=red!55!black, fill=red!6},
   actor/.style={panel, draw=black!55, fill=black!4, align=center},
   inset/.style={rounded corners=2pt, draw=blue!30!black, fill=white, line width=0.4pt,
-                inner sep=3pt, font=\ttfamily\scriptsize, align=left},
-  flow/.style={-{Latex[length=2.2mm]}, line width=0.8pt, draw=blue!45!black},
-  dead/.style={-{Latex[length=2.2mm]}, line width=0.8pt, draw=red!65!black,
-               dash pattern=on 2.5pt off 2pt},
-  hd/.style={font=\scriptsize\bfseries},
-  sub/.style={font=\scriptsize\itshape, text=black!60},
+                inner sep=2pt, font=\ttfamily\scriptsize, align=left},
+  flow/.style={-{Latex[length=1.8mm]}, line width=0.7pt, draw=blue!45!black},
+  dead/.style={-{Latex[length=1.8mm]}, line width=0.7pt, draw=red!65!black,
+               dash pattern=on 2pt off 1.5pt},
 ]
-\node[actor, text width=1.85cm] (agent) at (0,2.45) {\textbf{Agent}\\[1pt] issues a write};
+\node[actor, text width=1.05cm] (agent) at (0.55,1.6) {\faRobot\ \textbf{Agent}\\ issues a write};
 
-\node[told, text width=5.0cm, minimum height=1.55cm, anchor=north west] (told) at (2.35,4.55) {};
-\node[anchor=north west, font=\scriptsize\bfseries, text=blue!55!black] at (2.5,4.45)
-  {What the agent is told};
-\node[inset, text width=4.35cm, anchor=north west] at (2.55,4.02)
-  {"POST request accepted\\ and executed successfully"};
+\node[told, text width=3.5cm, minimum height=1.45cm, anchor=north west] (told) at (1.5,3.15) {};
+\node[anchor=north west, font=\scriptsize\bfseries, text=blue!55!black] at (1.58,3.1)
+  {\faCommentDots\ What the agent is told};
+\node[inset, text width=3.3cm, anchor=north west] at (1.6,2.75)
+  {"POST request accepted\\ and executed\\ successfully"};
 
-\node[does, text width=5.0cm, anchor=north west] (does) at (2.35,1.85)
-  {{\color{red!55!black}\scriptsize\bfseries What the record does}\\[2pt]
+\node[does, text width=3.5cm, anchor=north west] (does) at (1.5,1.5)
+  {{\color{red!55!black}\bfseries\faDatabase\ What the code does}\\
    $\bullet$~payload parsed into a local\\
    $\bullet$~never read again\\
    $\bullet$~no database write occurs};
 
-\node[midbox, text width=1.95cm, anchor=north west] (grader) at (7.95,4.15)
-  {{\scriptsize\bfseries Grader}\\[1pt] reads the message};
+\node[midbox, text width=1.2cm, anchor=west] (grader) at (5.5,2.45)
+  {\faClipboardCheck\ \textbf{Grader}\\ reads the message};
 
-\node[okbox, text width=2.35cm, anchor=north west] (score) at (10.5,4.25)
-  {{\color{green!40!black}\large\bfseries\checkmark}~{\scriptsize\bfseries Score: success}\\[1pt]
-   \textit{action success rate}};
+\node[okbox, text width=2.3cm, anchor=west] (score) at (7.15,2.45)
+  {{\color{green!40!black}\bfseries\faCheckCircle}\,\textbf{Score: success}\\ \textit{action success rate}};
 
-\node[nobox, text width=2.35cm, anchor=north west] (state) at (10.5,1.55)
-  {{\scriptsize\bfseries State: unchanged}\\[1pt]
-   {\color{red!65!black}\large\bfseries$\times$}~no write};
+\node[nobox, text width=2.3cm, anchor=west] (state) at (7.15,0.9)
+  {{\color{red!65!black}\bfseries\faTimesCircle}\,\textbf{State: unchanged}\\ no write};
 
-\draw[flow] (agent.east) -- ++(0.3,0) |- (told.west);
-\draw[flow, draw=red!55!black] (agent.east) -- ++(0.3,0) |- (does.west);
+\draw[flow] (agent.east) -- ++(0.15,0) |- (told.west);
+\draw[flow, draw=red!55!black] (agent.east) -- ++(0.15,0) |- (does.west);
 \draw[flow] (told.east) -- (grader.west);
 \draw[flow] (grader.east) -- (score.west);
-
 \draw[dead] (does.east) -- (state.west);
-\node[draw=red!65!black, circle, inner sep=1.3pt, fill=white, line width=0.7pt,
-      font=\scriptsize\bfseries, text=red!65!black] (x) at (9.3,0.95) {$\times$};
-\node[sub, text=red!65!black, text width=2.6cm, align=center] at (9.3,0.3)
-  {grader never reads the state};
-
-\node[rounded corners=2pt, draw=red!50!black, fill=red!4, line width=0.5pt,
-      inner sep=3pt, text width=11.9cm, align=center, font=\scriptsize,
-      text=red!60!black, anchor=north west] at (0.5,-0.35)
-  {Evaluation can award success even when no state-changing action occurred.};
+\node[font=\scriptsize\itshape, text=red!65!black, text width=1.8cm, align=center]
+  at (6.3,0.42) {grader never checks the record};
 \end{tikzpicture}%
 }
-\caption{One write in MedAgentBench, seen three ways at once. The agent is told the write executed, no record changes, and the grader scores the message rather than the state. The audits we survey read the blue path and the score; the red path, what the implementation actually did, is what this paper tests (\S\,\ref{sec:relwork}).}
+\caption{One MedAgentBench write: the agent is told it executed, no record changes, and the grader never checks the record.}
 \label{fig:concept}
 \end{figure}
 
-We set out to test that interface-to-implementation-to-state-transition contract directly, for every mutating tool a benchmark ships, meaning every tool whose advertised surface claims a state change, delivered or not, and three challenges make that hard. \textbf{No contract exists to check against.} One must be authored from the tool's own advertised surfaces, and a check built on a surface that is itself wrong inherits the error. \textbf{Simplification is not defect.} A simulated environment is deliberately simplified in ways its maintainers consider harmless, so telling a disclosed simplification from an undisclosed one needs a principled rule, not a maintainer to ask. \textbf{A violation does not name the scores it reached.} That requires tracing the defect through the benchmark's own evaluation code to the fields it reaches.
+Despite growing attention to benchmark reliability, the auditing taxonomies we survey do not explicitly cover this mismatch between advertised tool behavior and actual execution. BenchGuard \cite{benchguard26}, Automated Benchmark Audit \cite{aba26}, and SafeAudit \cite{safeaudit26} examine task artifacts, environment configurations, grader implementations, and safety coverage, while Tool-Veritas \cite{toolveritas26} investigates whether evaluator verdicts reflect task outcomes. Because SafeAudit measures safety-test coverage rather than categorizing benchmark failures, our analysis covers the published taxonomies of the other three, comprising 27 categories, and identifies no explicit category for success signals disconnected from the state changes they claim. Although taxonomy coverage does not establish what a method can detect in practice, it suggests that tool execution semantics deserve more direct attention. Related contract-based approaches, including Contract2Tool \cite{contract2tool26}, ToolGate \cite{toolgate26}, Agent Behavioral Contracts \cite{abc26}, and ContractBench \cite{contractbench26}, specify or enforce expected behavior but do not directly audit whether simulated tool implementations fulfill their advertised effects. ToolFuzz \cite{toolfuzz25} examines runtime errors and incorrect agent responses rather than underlying state changes. Together, these limitations motivate auditing the tools themselves, rather than relying solely on their interfaces, responses, or evaluator verdicts.\looseness=-1
 
-\zichong{The added definition of a mutating tool also conflicts with the motivating failure case. The introduction defines these as tools that change environment state, while its central example concerns a tool that advertises a state change but performs none. Under the literal definition, such a tool falls outside the stated audit scope. This wording conflates the effect promised by the interface with the effect actually produced by the implementation, even though distinguishing those two is the central purpose of the paper.} \response{This one is the root of the other two. We had written the scope in terms of what a tool does, when the paper exists to separate what a tool says from what it does, so the flagship example fell outside our own definition. Scope is now set on the advertised side: a tool is in scope when its advertised surface claims a state change, delivered or not. That is also the right side for the audit, since the contract is authored from that same surface, and the experimental setup now states the criterion it counts 34 under, including where advertisement and metadata would disagree.}
+However, auditing simulated tool behavior introduces challenges that conventional software testing does not fully resolve. First, \textbf{Contract Authoring:} benchmarks rarely provide formal contracts, requiring behavioral expectations to be derived from agent-visible interfaces without introducing unsupported assumptions. Second, \textbf{Simplification Versus Defect:} simulated environments intentionally omit functionality, making it necessary to distinguish acceptable abstractions from implementations that contradict advertised behavior. Third, \textbf{Score Exposure:} even when a violation is confirmed, determining its evaluation consequences requires tracing the affected execution paths through evaluator logic, since a tool defect does not necessarily imply an incorrect benchmark score.\looseness=-1
 
-That untested contract is also a data-quality problem: benchmark scores are a published data product the field mines and reuses in leaderboards and model-selection decisions, the context the data-quality dimensions literature judges a product against \cite{wangstrong96}. This paper audits that provenance, formalized for a query by dependency-analysis research \cite{bunemantan01} and surveyed as a data-management problem in its own right \cite{simmhanplale05}. A defect in that instrument is, unlike noise, present on every rerun, so the exposure it creates travels with the number into every downstream use. What that exposure could amount to is what score-at-risk bounds, without asserting that any verdict changed.
+\looseness=-1
 
-This paper meets those three challenges directly. For each mutating tool we author an executable contract from the tool's own advertised surfaces (docstring, schema, prompt text, return strings), and check implementation and state transitions against it with a static and dynamic checker on the three benchmarks that run under adapters. MedAgentBench has none and is read by hand, as \S\,\ref{sec:experiments} notes at each of its findings. We then trace which task verdicts depend on the state the defect corrupted, tagging each bound by the evaluator basis that produced it. The contributions are these. 
+To address these challenges, we introduce a contract-based auditing framework that derives behavioral contracts from agent-visible interfaces, verifies their consistency with tool implementations, and traces confirmed violations to potentially affected evaluator verdicts. Each contract clause is linked to any supporting source text, and only violations grounded in agent-visible claims contribute to our headline findings. We combine static and dynamic checks with targeted manual inspection and trace score exposure through evaluator code, drawing on data provenance \cite{bunemantan01}, \cite{simmhanplale05} and the treatment of benchmark scores as reusable data products \cite{wangstrong96}. We evaluate the framework on four public agent benchmarks, MedAgentBench, tau2-bench, AgentDojo, and MM-ToolSandbox \cite{mmtoolsandbox26}, with the first audited by manual inspection alone. Our contributions are:\looseness=-1
 
-% \zichong{The introduction uses different levels of certainty when discussing consequences for benchmark scores. The first contribution concerns score-at-risk, which indicates potential exposure. Elsewhere, the text states that the loss is not hypothetical, that defects propagate into every downstream use, and that they replicate on every rerun. A persistent implementation defect does not necessarily affect every execution or change every dependent verdict. These formulations make the claimed consequence stronger than the more limited concept of score-at-risk introduced in the contribution list.} \response{The text was running two things together. A defect of this kind is present on every rerun, and the paper still says so. Whether it moves any verdict is a separate question, and the paper no longer implies an answer to it. Score-at-risk bounds what the exposure could amount to and stops there.}
+\looseness=-1
 
+\begin{itemize}[\setlength{\IEEElabelindent}{0pt}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\topsep}{0pt}]
+\item \textbf{Defect characterization.} We define six classes of tool-contract violations (\S\,\ref{sec:prelim}), including Phantom Effect and Partial Effect, which are absent from the surveyed audit taxonomies.\looseness=-1
+\item \textbf{Auditing framework and validation.} We develop contract checking and score-exposure tracing (\S\,\ref{sec:method}). In pre-registered validation with injected defects (mutants), all 25 reported flags are correct, but most mutants are missed and two of five negative controls are incorrectly flagged. No gold trajectory reaches either tau2-bench defect; however, post hoc constructed paths show that its evaluator rewards one defective implementation while rejecting the repaired version.\looseness=-1
+\item \textbf{Empirical benchmark audit.} Across four benchmarks, we confirm seven tool defects and one evaluator property at pinned commits across 34 mutating tools (\S\,\ref{sec:experiments}). Seven of these eight findings were identified through source inspection and one through static checking. An expanded audit of all 25 AgentDojo mutating tools, 7 of them among the 34, identifies at least five contract divergences, including four previously known cases and one new defect discovered blindly by the checker. These results establish the existence of tool-semantics defects without estimating their prevalence or claiming corrections to published scores.\looseness=-1
+\end{itemize}
+Our findings highlight the importance of verifying what benchmark tools actually do, rather than relying solely on what they report, and provide a systematic approach to examining the implications of such discrepancies for agent evaluation. The rest of this paper is organized as follows: Section~\ref{sec:relwork} reviews related work, Section~\ref{sec:prelim} defines the defect classes, Section~\ref{sec:method} presents the framework, Section~\ref{sec:experiments} reports the evaluation, and Section~\ref{sec:conclusion} concludes.\looseness=-1
 
-\begin{enumerate}
-\item \textbf{Confirmed findings}: four headline-eligible benchmark-class defect cells across four shipped benchmarks, from eight verified instances confirmed at a pinned commit (\S\,\ref{sec:experiments}). The checker's role here is confirmation and score-tracing rather than discovery: \S\,\ref{sec:experiments}'s Surfaced-by column shows seven of eight findings surfaced manually and one by static check.
-\item \textbf{Six executable defect classes}, defined as checker rules rather than prose (\S\,\ref{sec:prelim}). Phantom Effect and Partial Effect have no counterpart in any surveyed audit taxonomy.
-\item \textbf{An executable contract-and-checker method}, in three parts (\S\,\ref{sec:method}). A provenance-bound contract format, in which every clause cites the advertised surface it operationalizes, checked statically and dynamically against implementation and state transitions. A score-at-risk trace bounding how many task verdicts depend on state a defective tool should have written, each row tagged with its evaluator basis. And open-world validation of detection, precision and recall against taxonomy-shaped and off-taxonomy injected defects alike, under a pre-registered plan (\S\,\ref{sec:experiments}).
-\end{enumerate} 
-
-% \zichong{The central contribution becomes less clear as the introduction progresses. The motivation emphasizes overlooked tool implementation defects, the contribution list places dependency analysis first, and the final paragraph emphasizes confirmation of findings that were mostly discovered manually. These are related activities, but they imply different primary objectives. The closing statements about what the checker did not discover and which techniques the authors did not invent further shift attention away from the paper's positive scientific claim and toward anticipated objections.} \response{This one has some history behind it. That paragraph went in before you saw the draft, when we decided to say early that seven of the eight findings were made by hand, so that nobody would credit the checker with them. Your point is that putting it there moved attention from the claim to the defence, and we think the placement was the mistake rather than the honesty. It is one sentence now, the note about what we did not invent has moved to related work, and the introduction ends on what the paper establishes. We went further and restructured the list itself: it now leads with confirmed findings, with the confirmation-versus-discovery point folded into that item instead of held for a closing paragraph; the defect taxonomy keeps its own item, since it is one of the two things a reader would cite independently of the findings; and the contract format, the checker, and the score-at-risk trace collapse into one item, since Fig.~\ref{fig:pipeline} already treats them as one three-stage pipeline rather than three separate contributions. The order now matches the motivation from the first paragraph to the last.}
-
-What the paper establishes is that four shipped benchmarks tell an agent things their implementations do not do, and that the verdicts those divergences could reach are traced per benchmark, each bound tagged or reported as undefined. The rest of the paper proceeds section by section: related work, notation and taxonomy, method, experiments, and conclusion.
-
-% =======================================================================
-% II. RELATED WORK
-% =======================================================================
-% Rewritten 2026-09-05 per RESTRUCTURE-PLAN.md W4/W5 and the verified
-% literature search in report/lit-tool-completion-verification.md. Three
-% lettered subsections replace the former single-block section; Table I is
-% compressed from nine rows to six, led by Agent-Diff and Gao and Zhou (the
-% two closest hits the search surfaced); the remaining four disposals move
-% into one-sentence prose inside the subsection matching their theme. Every
-% one of the thirteen original disposal citation keys stays cited, and the
-% seven citations the search added (four classic state-based benchmarks plus
-% the three closest related works) are logged in REFERENCES.md with a venue-
-% confirmation status column, per the standing rule. Agent-Diff is cited only
-% as a KDD 2026 proceedings entry, DOI 10.1145/3770855.3817555, confirmed
-% 2026-09-13 via Consensus (Scopus-indexed) and web search; the ACM DL page
-% itself 403s unauthenticated. An earlier check found no corroboration and
-% cited it from arXiv as a non-archival workshop poster; that is superseded. no percentage figure from Advani's
-% preprint is cited, since only the mechanism, not the self-reported
-% detection numbers, was independently verified.
 \section{Related Work}
 \label{sec:relwork}
 
-Three questions organize the work around this paper: what a benchmark treats as ground truth when it scores a tool call, who has audited benchmarks and at which layer, and what the contract-testing literature already provides. \zichong{The distinction between the first two subsections is unclear. The first discusses benchmarks that evaluate resulting state, while the second discusses verifying completion through that state. These topics are closely related, but the text does not establish a clear progression between them. Consequently, the second subsection initially feels like a continuation of the first rather than a separate research area.} \response{You are right that the two read as one topic split in half. The cause was that the section was ordered by citation group, not by question, so nothing made the second follow from the first. Each subsection now opens with the question it answers, and the three questions chain: what a benchmark treats as ground truth, who has audited benchmarks and at which layer, and what the contract literature already provides.}
+ \looseness=-1
 
-\subsection{\textbf{What a Benchmark Treats as Ground Truth}}
+\subsection{What a Benchmark Treats as Ground Truth}
 
-A benchmark that scores a tool-using episode has to decide what evidence settles the question. The state-based benchmarks we survey settle it with the state a call leaves behind. WebArena \cite{webarena24}, AppWorld \cite{appworld24}, OSWorld \cite{osworld24}, and AndroidWorld \cite{androidworld25} grade by post-episode state, database rows, files, or device configuration, not the agent's claim of success. \zichong{The fairness measurement sentence interrupts the first subsection’s flow. The paragraph moves from state-based task evaluation to tool-invocation disparity without explaining how this additional measurement setting relates to the preceding examples. Fairness is also not developed later, so the sentence reads as an isolated citation rather than part of the section’s argument.} \response{Cut. It was a citation with no question to belong to, and nothing later developed it, which is exactly how it read.} tau2-bench \cite{tau2bench25} compares gold and predicted final database state or per-task assertion functions; AgentDojo \cite{agentdojo24} inspects the environment's own post-call state. In each, the tool is the instrument and its output is the measurement, which makes the tool layer the thing a score ultimately rests on.
+What settles a tool-using episode's score is either the state a call leaves behind or what the call returned. WebArena \cite{webarena24}, AppWorld \cite{appworld24}, OSWorld \cite{osworld24} and AndroidWorld \cite{androidworld25} grade by post-episode state rather than the agent's claim of success,   as do tau2-bench \cite{tau2bench25} (gold against predicted database state, or per-task assertions) and AgentDojo \cite{agentdojo24} (the environment's post-call state). MedAgentBench \cite{medagentbench25} grades a write from the request, gated on the returned success string, never from a later read. Either way, a score assumes each tool does what its interface says; this paper tests that assumption.\looseness=-1
 
-\subsection{\textbf{Audits of Benchmarks, and the Layer Each Reaches}}
+\subsection{Audits of Benchmarks, and the Layer Each Opens}
 
-If a score rests on the tool layer, the next question is who has checked it. \zichong{Benchmark auditing does not have a clearly developed place in the section’s structure. BenchGuard, Automated Benchmark Audit, Tool-Veritas, and SafeAudit are among the closest works to this paper, but their discussion is distributed across a paragraph and a table. This gives the central auditing literature less organized treatment than the broader benchmark background.} \response{Agreed, and this was the worst of it, because that is the literature closest to us. Benchmark auditing now has its own subsection instead of being split between a paragraph and a table, and it is organised by the layer each audit opens: task artifacts, verdicts, agent claims, and benchmark practice.} Benchmark auditing is the closest literature to this paper, and it divides by the layer each audit opens. Task-artifact audits read instructions, gold solutions, environment configuration and grader scripts: BenchGuard \cite{benchguard26} across fourteen subcategories, Automated Benchmark Audit \cite{aba26} across an instruction, environment and evaluation schema, and SafeAudit \cite{safeaudit26} across safety-suite coverage. Verdict-layer audits ask whether a grader's decision matches the outcome: Tool-Veritas \cite{toolveritas26} on the same tau2-bench family we audit, Gao and Zhou \cite{evidencebounds26} by showing a success criterion can accept a superficial proxy for the change it certifies, and JudgeSense \cite{judgesense26} under prompt rewording. Agent-claim audits compare what an agent reports against what was recorded, in Advani \cite{falsesuccess26} against tau2-bench and AppWorld state and in AgentProp-Bench \cite{agentpropbench26} by measuring how often a corrupted parameter reaches a wrong final answer. Agent-Diff \cite{agentdiff26} moves the criterion itself onto a state delta read from a replica API, and a construct-validity review of 445 LLM benchmarks \cite{constructvalidity25} asks the question one level of abstraction higher. \zichong{The second subsection changes focus too frequently. It moves from Agent-Diff and completion verification to construct validity, then to the paper’s central example, evaluator sensitivity, and error propagation. These topics involve different research questions, but the transitions do not explain how each follows from the previous one. The subsection therefore lacks a stable organizing question.} \response{That subsection had no organising question, so anything adjacent could be appended to it. Under the new question, which layer does each audit reach, the works you list either have a place in that order or leave. Construct validity stays because it is the same question one level up; our own central chain leaves, for the reason in your next comment.} Benchmark-practice critiques sit alongside these: BetterBench \cite{betterbench24} and UTBoost \cite{utboost25} audit reported practice systematically, Kapoor et al. \cite{kapoor24matter} raise it as general practice without a taxonomy, and the Agentic Benchmark Checklist \cite{abcchecklist25} reports $\tau$-bench \cite{taubench24} counting empty responses as success.
+Benchmark audits divide by the layer each opens.   Task-artifact audits read instructions, gold solutions, environment configuration, grader scripts and safety coverage (BenchGuard \cite{benchguard26}; Automated Benchmark Audit \cite{aba26}; SafeAudit \cite{safeaudit26}). Verdict-layer audits ask whether a grader's decision matches the outcome: Tool-Veritas \cite{toolveritas26} on the tau2-bench family we audit, Gao and Zhou \cite{evidencebounds26} by showing a success criterion can accept a superficial proxy for the change it certifies, and JudgeSense \cite{judgesense26} under prompt rewording; Agent-Diff \cite{agentdiff26} works at that layer but grades on a state delta read from a replica API. Tool-Veritas's undefined LLM-judge category ``implementation-specification mismatches'' is, on our reading, judge-side, not about tool implementations. Agent-claim audits compare what an agent reports against what was recorded (Advani \cite{falsesuccess26} against tau2-bench and AppWorld state; AgentProp-Bench \cite{agentpropbench26} by how often a corrupted parameter ends in a wrong final answer).   Practice critiques sit alongside: the Agentic Benchmark Checklist \cite{abcchecklist25} reports $\tau$-bench \cite{taubench24} counting empty responses as success, and a construct-validity review of 445 LLM benchmarks \cite{constructvalidity25} asks whether a benchmark measures the construct it names. Of the audits above, BenchGuard, Automated Benchmark Audit and Tool-Veritas publish the 27 failure categories counted in \S\,\ref{sec:intro}; SafeAudit measures coverage instead. Table~\ref{tab:disposals} places each closest work by the layer it opens; the tool's state transitions are tested here.\looseness=-1
 
-Table~\ref{tab:disposals} places the six closest on one basis: the layer each opens, and what it therefore takes on trust. \zichong{The comparison table does not use a consistent basis across rows. Agent-Diff is compared through its evaluation mechanism, Tool-Veritas through the benchmark family it studies, BenchGuard and related methods through their taxonomies, and the Agentic Benchmark Checklist through its coverage period. Because each row addresses a different question, the table does not provide a clear comparison of how these works relate to the same research problem.} \response{The table now asks one question of every row: which layer the work opens, and what it therefore takes on trust. That also makes the point the section is for, since every row trusts the tool implementation and that is the column a reader can scan.} Every row trusts the tool implementation, which is the layer none of them opens. \zichong{The paragraph beginning A single-layer audit finds each layer consistent here shifts from reviewing prior work to defending the paper’s own finding. References to the “central chain,” the experiments, Ungrounded Oracle, and Phantom Effect require the reader to move between the literature discussion and the paper’s technical claims. This interrupts the review and makes the paragraph read like part of a novelty argument or response to a reviewer.} \response{Gone. That paragraph was arguing the paper's novelty inside the survey, and the argument already lives in the experiments section where the evidence is. What remains in the survey is the disposal, which is a statement about the other work rather than about ours.}
+   \looseness=-1
 
 \begin{table*}[t]
-\caption{The six closest works, on one basis: the layer each opens, and what it therefore takes on trust. Every row trusts the tool implementation, the layer this paper tests.}
+\caption{The closest works on one basis: the layer each opens and, by construction of the evidence it reads, what its design takes as given. The Checklist's survey window (Jan.\ 2024--Mar.\ 2025) predates tau2-bench.}
 \label{tab:disposals}
 \centering
 \scriptsize
 \setlength{\tabcolsep}{2pt}
-\begin{tabular}{@{}p{0.20\textwidth}p{0.36\textwidth}p{0.37\textwidth}@{}}
+\begin{tabular}{@{}p{0.21\textwidth}p{0.38\textwidth}p{0.395\textwidth}@{}}
 \toprule
-Work(s) & Layer it opens & What it takes on trust \\
+\rowcolor{tblhead}
+\textbf{Work(s)} & \textbf{Layer it opens} & \textbf{What its design takes as given} \\
 \midrule
 Agent-Diff \cite{agentdiff26} & State delta across a replica API, as the success criterion & The replica API that reports the delta \\
-Gao and Zhou \cite{evidencebounds26} & The grading script, asking whether an outcome is backed by stored evidence & The tool that produced the evidence \\
-Tool-Veritas \cite{toolveritas26} & Grader verdict against task outcome, on tau2-bench Retail & The state the tool wrote \\
-ToolFuzz \cite{toolfuzz25} & Tool documentation against the agent's response & The documentation, and the tool body \\
-BenchGuard \cite{benchguard26}, Automated Benchmark Audit \cite{aba26}, SafeAudit \cite{safeaudit26} & Task artifacts, environment configuration, grader and safety coverage & The tool implementation, unexamined \\
-Agentic Benchmark Checklist \cite{abcchecklist25} & Reported benchmark practice, over a Jan.\ 2024--Mar.\ 2025 window predating tau2-bench & The tool implementation, unexamined \\
+\rowcolor{tblalt}
+Gao and Zhou \cite{evidencebounds26} & The grading script: whether an outcome is backed by stored evidence & The tool that produced the evidence \\
+Tool-Veritas \cite{toolveritas26} & Grader verdict against task outcome & The state the tool wrote \\
+\rowcolor{tblalt}
+ToolFuzz \cite{toolfuzz25} & Tool documentation, via runtime errors and agent responses & The tool's state transitions, and any evaluator downstream \\
+BenchGuard \cite{benchguard26}, Automated Benchmark Audit \cite{aba26}, SafeAudit \cite{safeaudit26} & Task artifacts, environment configuration, grader and safety coverage & No published category names the tool implementation \\
+\rowcolor{tblalt}
+Agentic Benchmark Checklist \cite{abcchecklist25} & Reported benchmark practice & No published category names the tool implementation \\
 \bottomrule
 \end{tabular}
-
-\footnotesize No surveyed schema carries a category for a success signal decoupled from the state it claims to have written; \texttt{GATE.md} \S\,2 maps all 27.
 \end{table*}
-
-
-\subsection{\textbf{Contract Checking, and What Has to Change to Point It Here}}
-
-The machinery for checking an implementation against a declared contract is mature; what it has not been pointed at is the tool-to-agent boundary. Design by contract with runtime verification is decades old \cite{jcontractor05}, \cite{jass01}, and contract inference, oracle languages and invariant detection cover the surrounding ground: pointer-state API contracts \cite{contract26}, an executable contract language \cite{icepick26}, REST invariants \cite{agora25}, frame specifications \cite{frames25}, and contracts for stateful modules \cite{cogent23} and deep-learning APIs \cite{dlcontract23}. Our Ignored Argument and Partial Effect rules are metamorphic relations in all but name \cite{segura18}, \cite{segura16}, \cite{chen18}; stateful sequence exploration is established for REST APIs \cite{restler19}, \cite{godefroid20}; and PolDet \cite{gyori15} and iDFlakies \cite{idflakies19} anticipate Reset Leak through a comparable oracle, narrowing that class to a new target rather than a new technique.
-
-A second line already applies this vocabulary to agents, and it consistently places the contract on the trusted side. Four such works \cite{toolgate26}, \cite{abc26}, \cite{contract2tool26}, \cite{contractbench26} check an agent against a contract taken as given, as does the 34-fault taxonomy \cite{faulttaxonomy26}, and the eight agent-code defect types of \cite{agentdefects26} are found in the agent application rather than in the environment it is scored against. \zichong{The third subsection begins with a recognizable technical theme, contracts, invariants, and API testing, but loses that focus in its second paragraph. Agent contracts, agent-code defects, benchmark guidelines, test isolation, and LiveClawBench are introduced in quick succession. The relationships among these groups remain unclear, making the paragraph read as a collection of remaining references rather than a connected account of the testing literature.} \response{The second paragraph had become the place leftover citations went. It now has its own claim, that the agent-facing contract work consistently puts the contract on the trusted side, and every citation in it is an instance of that claim. Benchmark-practice critiques moved to the auditing subsection, which is where they were always about.} ToolFuzz \cite{toolfuzz25} comes nearest in engineering terms, testing LangChain tools against their own documentation, but its oracle is the agent's response and the documentation is what it trusts. The technique therefore transfers and the target does not: we take the contract as the object under test rather than as the yardstick. \zichong{The same novelty statement is repeated throughout the section: previous work trusts the tool, while this paper checks it. This repetition limits the progression of the discussion because successive groups of references repeatedly lead to the same conclusion without establishing distinct relationships to the proposed work. The final sentence about LiveClawBench also returns to the general motivation after the contract-testing discussion, leaving the section with an abrupt change of topic.} \response{Each subsection now ends on a different relation rather than the same one three times: the first identifies the layer a score rests on, the second says no audit opens it, the third says the technique transfers but its target does not. The trailing LiveClawBench sentence is cut; the introduction already carries that motivation and it was returning the section to the start.}
-
-% =======================================================================
-% III. NOTATIONS AND PRELIMINARIES
-% =======================================================================
-% Absorbs the former standalone "Benchmark Tool Layer as a Measurement
-% Instrument" section (background material, per RESTRUCTURE-PLAN.md W6):
-% related work stays independent because it carries the novelty argument,
-% but background is lower-stakes and belongs with the notation the rest of
-% the paper relies on, defined once.
-\section{Notations and Preliminaries}
-\label{sec:prelim}
-
-A benchmark tool is not application code that happens to be simulated: it is the write path of a measuring device. A defect in one is present on every rerun and reaches a published number silently if it reaches one at all, rather than filing an issue. The deterministic evaluators surveyed in \S\,\ref{sec:relwork} read what the tool layer produced, whether as stored state or as the result a call returned, so a defective tool's output is inherited by any gate reading it. Consistency between a broken tool and its grader is not validity, and the tool layer needs its own audit.
-
-\paragraph{The tuple, and the defect taxonomy} Every defect class this paper checks for is defined over the tuple \texttt{(pre, post, args, result)}: the canonical state snapshots before and after a call, the call's arguments, and its return value. Table~\ref{tab:taxonomy} defines six such classes, each an executable checker rule typed at the tool boundary; prose descriptions are glosses, the rule is the definition. All six were carved from the tau2-bench and MedAgentBench anchor findings before the other two were audited, so they fit those defects by construction, and the typing is a checking discipline, not a partition: Finding 5 trips Ignored Argument and Phantom Effect on one call.
-
 \begin{table*}[t]
-\caption{Six executable defect classes.}
+\caption{Six executable defect classes. Status: observed in a shipped benchmark, or exercised only by injected mutants.}
 \label{tab:taxonomy}
 \centering
 \scriptsize
 \begin{tabular}{@{}p{0.16\textwidth}p{0.62\textwidth}p{0.10\textwidth}@{}}
 \toprule
-Class & Checker rule (over \texttt{pre}, \texttt{post}, \texttt{args}, \texttt{result}) & Status \\
+\rowcolor{tblhead}
+\textbf{Class} & \textbf{Checker rule (over \texttt{pre}, \texttt{post}, \texttt{args}, \texttt{result})} & \textbf{Status} \\
 \midrule
-Phantom Effect & success signal true $\land$ advertised effect delta absent & field-observed \\
+Phantom Effect & success signal true $\land$ every testable advertised effect absent & field-observed \\
+\rowcolor{tblalt}
 Unenforced Precondition & precondition predicate false $\land$ (no error signal $\lor$ state mutated) & field-observed \\
-Ignored Argument & post-state invariant under variation of an argument advertised as effective & field-observed \\
+Ignored Argument & post-state invariant under variation of an argument advertised as effective, or an effect predicate on its value fails & field-observed \\
+\rowcolor{tblalt}
 Partial Effect & $\geq\!1$ advertised effect predicate holds $\land$ $\geq\!1$ fails on the same call & field-observed \\
 Invariant Break & environment invariant false after a legal call sequence & mutation-only \\
+\rowcolor{tblalt}
 Reset Leak & snapshot after reset $\neq$ initial snapshot & mutation-only \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-Four of the six classes are field-observed in shipped benchmarks (\S\,\ref{sec:experiments}). Invariant Break and Reset Leak exist only as injected mutants, and every count in \S\,\ref{sec:experiments} keeps that distinction visible. Ignored Argument was mutation-only until the third and fourth benchmarks, and is now the most common class, with four instances. \S\,\ref{sec:experiments}'s open-world escape rate measures what that construction leaves uncovered rather than closing it.
+\subsection{Contract Checking, and What Changes to Point It Here}
 
-\paragraph{Result-state disagreement is a signal, not a class} The Ignored Argument rule is deliberately state-only: a conjunctive rule would miss AgentDojo's \texttt{reserve\_car\_rental}, which discards \texttt{end\_time} from state while interpolating it into the success string (\S\,\ref{sec:experiments}, Finding 6). A result that varies where state does not is an aggravating signal, never a class.
+The machinery for checking an implementation against a declared contract is mature: design by contract with runtime verification \cite{jcontractor05}, \cite{jass01}, an executable contract language \cite{icepick26}, REST invariants \cite{agora25} and frame specifications \cite{frames25}. Our Ignored Argument rule (Table~\ref{tab:taxonomy}) is a metamorphic relation in all but name \cite{segura18}, \cite{chen18}; stateful sequence exploration is established for REST APIs \cite{restler19}; PolDet \cite{gyori15} and iDFlakies \cite{idflakies19} anticipate Reset Leak, the first through a comparable oracle.\looseness=-1
 
-\paragraph{The benign-simplification principle} The strongest objection a maintainer can raise is that these are intentional simplifications of a simulation that never claimed fidelity. Telling that case from an undisclosed divergence, the second challenge of \S\,\ref{sec:intro}, needs a criterion rather than a case-by-case judgment call, stated once and applied uniformly:
+A second line applies this vocabulary to agents: the agent-contract works of \S\,\ref{sec:intro} specify, enforce or score against expected behavior rather than verify tool implementations, and the 34-fault taxonomy \cite{faulttaxonomy26} and the eight agent-code defect types of \cite{agentdefects26} likewise take the agent, not its environment, as their object.   ToolFuzz \cite{toolfuzz25} comes nearest, testing LangChain tools against their own documentation, but its oracles are a tool runtime error or a wrong agent response: no state-transition predicate, no trace into a benchmark's evaluator. Unlike these works, this paper changes the target, not the technique: a benchmark tool's implementation, checked against what it tells the agent.  \looseness=-1
 
-\begin{quote}
-A simplification is benign exactly when it is advertised. The defect is never the simplification; it is the undisclosed divergence between what the interface tells the agent and what the implementation does.
-\end{quote}
+\section{Notations and Preliminaries}
+\label{sec:prelim}
 
-Three consequences follow. First, the tier decides, not the intent. tau2-bench records the deferred flight-database update in a code comment (\texttt{airline/tools.py:689}) and the unreleased seats in a log line (367). Both are deliberate, both are maintainer-annotated, and neither reaches the agent, so neither clears the tool; the docstring at 689 never mentions the deferral. Second, either side of a divergence may be repaired, fixing a docstring as completely as fixing code; \S\,\ref{sec:experiments} counts such a response as a resolved finding. Third, the advertised surface is the right baseline: the agent's behavior is the measured quantity, scoped to \textbf{agent-side measurement validity}, audited throughout, not \textbf{consumer-side label validity}. That alternative is declined because a metric name has no fixed audience to check a claim against, where agent-visible text is a discrete artifact. What clears a tool is disclosure the agent reads. MedAgentBench is the sharp case: a design disclosed in its paper and on no agent-visible surface is flagged by the same rule that would clear a docstring saying it (\S\,\ref{sec:intro}, \S\,\ref{sec:experiments}).
+\paragraph{The tuple, and the defect taxonomy} This section defines the six defect classes, the simplification criterion and the evaluator property. Every defect class is defined over one or more tuples \texttt{(pre, post, args, result)}, one per probed call or call sequence from a fresh environment: the canonical state snapshots before and after a call, the call's arguments, and its return value. Table~\ref{tab:taxonomy} defines six such classes, each an executable checker rule typed at the tool boundary; the rule, not its gloss, is the definition. A contract reads success from \texttt{result} through a \emph{success signal} and may declare it \emph{biconditional}, success if and only if every advertised effect not declared deferred applied; the declaration is opt-in and justified per contract, and Phantom Effect is checked only under it. All six classes were fixed after the tau2-bench and MedAgentBench findings and before the other two benchmarks were audited, so those findings fit their classes by construction, and the typing is a checking discipline, not a partition. By source reading, Finding 5 (numbered as in Table~\ref{tab:findings}) satisfies both the Ignored Argument and the Phantom Effect rule on one call, though the checker reports only Ignored Argument, the tool's failing effect clauses never coinciding on one probe (\S\,\ref{sec:checker}). The Ignored Argument rule is state-only; a state-and-result rule would have missed AgentDojo's \texttt{reserve\_car\_rental}, which drops \texttt{end\_time} from state while interpolating it into the success string (Finding 6).\looseness=-1
 
-\paragraph{One evaluator-layer property, kept outside the taxonomy} MedAgentBench's write graders exhibit a property we name Ungrounded Oracle. An oracle is whatever decides that a check passed; this one decides a state change by reading the actor's claim rather than the state. Field-observed in \S\,\ref{sec:relwork}, it is not a seventh class: the six classes are typed over \texttt{(pre, post, args, result)} at the tool boundary; oracle grounding is typed over grader source code instead. \S\,\ref{sec:experiments} emits it as a per-task classification.
+\paragraph{The benign-simplification principle} One criterion separates a maintainer's intentional simplification from an undisclosed divergence: \emph{a simplification is benign exactly when it is advertised to the agent; the defect is never the simplification but the undisclosed divergence between what the interface tells the agent and what the implementation does.} We call that divergence a \emph{contract divergence}, and a tool's agent-facing documentation, schemas, and execution messages its \emph{advertised surface}. Three consequences follow. The grounding tier (\S\,\ref{sec:contract}) decides, not the intent. tau2-bench records Finding 3's unreleased seats in a log line (\texttt{airline/tools.py:367}) and, in another tool, a deferred flight-database update in a comment (line 689). Neither reaches the agent, so neither is disclosure: Finding 3 stays a finding at the maintainer-annotated tier (\S\,\ref{sec:contract}), and the line-689 case is a true negative only because no clause, at any tier, promises the update. Either side of a divergence may be repaired, a docstring fix counting as fully as a code fix, and such a response counts as a resolved finding. And the advertised surface is the right baseline, since the agent's behavior is the measured quantity. The scope is \textbf{agent-side measurement validity}, not whether a metric's name fits its consumers: a name has no fixed audience, while agent-visible text is a discrete artifact.\looseness=-1
 
-% =======================================================================
-% IV. METHOD
-% =======================================================================
-% Absorbs the former Contract Specification, Conformance Checker, and the
-% methodological half of Score-at-Risk Dependency Analysis as three
-% lettered subsections (RESTRUCTURE-PLAN.md W7); Fig.~2's stage order
-% matches this ordering exactly. The RESULT numbers formerly reported here
-% (the score-at-risk table, the annotator-agreement numbers) move to
-% Experiments, since they are outcomes of applying the method, not the
-% method itself; only the trace algorithm and its interpretation rules stay.
+\paragraph{An evaluator-layer property outside the taxonomy} MedAgentBench's write graders exhibit what we name Ungrounded Oracle: the oracle decides a state change from the actor's claim, not the state. Observed at Finding 4, it is the one evaluator property, not a seventh class: the six are typed over \texttt{(pre, post, args, result)} at the tool boundary, oracle grounding over grader source code.\looseness=-1
+
 \section{Method}
 \label{sec:method}
 
-Fig.~\ref{fig:pipeline} lays out the pipeline this section describes, in order, and each stage answers one challenge from \S\,\ref{sec:intro}. Stage 1 is a contract specification authored against no pre-existing formal contract; stage 2 is a static and dynamic conformance checker applying \S\,\ref{sec:prelim}'s benign-simplification criterion; and stage 3 is a score-at-risk dependency trace, tracing a confirmed defect to the verdicts it can reach. \S\,\ref{sec:experiments} reports what each stage found.
-
 \begin{figure}[t]
 \centering
-\resizebox{\columnwidth}{!}{%
 \begin{tikzpicture}[
-  font=\footnotesize,
-  st/.style={rounded corners=3pt, align=left, inner sep=4pt, line width=0.6pt,
-             text width=2.95cm, minimum height=2.05cm, anchor=north west},
-  blu/.style={st, draw=black!30, fill=white, line width=0.4pt},
-  grn/.style={st, draw=black!30, fill=white, line width=0.4pt},
-  amb/.style={st, draw=black!30, fill=white, line width=0.4pt},
-  flow/.style={-{Latex[length=2.2mm]}, line width=0.8pt, draw=blue!45!black},
-  back/.style={-{Latex[length=2mm]}, line width=0.7pt, draw=black!55,
-               dash pattern=on 2.5pt off 2pt},
-  role/.style={font=\scriptsize\itshape, align=center},
+  font=\scriptsize,
+  st/.style={rounded corners=2pt, align=center, inner sep=2pt,
+             text width=1.85cm, minimum height=0.55cm, line width=0.6pt},
+  flow/.style={-{Latex[length=1.8mm]}, line width=0.7pt, draw=blue!45!black},
+  back/.style={-{Latex[length=1.6mm]}, line width=0.6pt, draw=green!45!black,
+               dash pattern=on 2pt off 1.5pt},
+  badge/.style={circle, fill=white, draw, line width=0.5pt, inner sep=0.3pt,
+                font=\scriptsize\bfseries, minimum size=0.32cm},
 ]
-\node[blu] (a) at (0,3.6)
-  {{\color{blue!55!black}\scriptsize\bfseries 1. CONTRACT}\\[2pt]
-   clauses extracted from the tool's own advertised surfaces: docstring, schema, prompt text, return string};
-\node[blu] (b) at (3.55,3.6)
-  {{\color{blue!55!black}\scriptsize\bfseries 2. CHECKER}\\[2pt]
-   a static scan proposes call sites; a dynamic run snapshots state around each call and evaluates the clauses};
-\node[amb] (c) at (7.10,3.6)
-  {{\color{orange!70!black}\scriptsize\bfseries 3. SCORE-AT-RISK}\\[2pt]
-   defect to field, field to evaluator, evaluator to the benchmark tasks it scores};
-
-\node[role, text=blue!45!black, text width=3cm] at (1.48,1.28) {static, model-free};
-\node[role, text=blue!45!black, text width=2.2cm] at (5.6,1.28) {static and dynamic};
-\node[role, text=orange!65!black, text width=3.1cm] at (8.58,1.28) {trace to benchmark impact};
-
-\draw[line width=1.6pt, blue!55!black] ([xshift=0.8pt]a.north west) -- ([xshift=0.8pt]a.south west);
-\draw[line width=1.6pt, blue!55!black] ([xshift=0.8pt]b.north west) -- ([xshift=0.8pt]b.south west);
-\draw[line width=1.6pt, orange!70!black] ([xshift=0.8pt]c.north west) -- ([xshift=0.8pt]c.south west);
-\draw[flow] (a.east) -- (b.west);
-\draw[flow] (b.east) -- (c.west);
-
-\node[grn, text width=4.2cm, minimum height=1.25cm] (d) at (3.55,0.55)
-  {{\color{green!40!black}\scriptsize\bfseries 4. VALIDATION}\\[2pt]
-   injected defects give precision and recall; replay gives verdict impact};
-\node[role, text=green!35!black, text width=3.4cm] at (5.65,-0.95) {tests the checker, not the benchmarks};
-
-\draw[line width=1.6pt, green!45!black] ([xshift=0.8pt]d.north west) -- ([xshift=0.8pt]d.south west);
-\draw[back] ([xshift=6mm]d.north west) -- ([xshift=6mm]b.south west);
-\end{tikzpicture}%
-}
-\caption{Method overview. Stages 1 to 3 are static and model-free and match \S\,\ref{sec:method}'s three subsections in order. Validation is a branch rather than a step: it measures the checker, and \S\,\ref{sec:experiments} reports what it found.}
+\node[st, draw=blue!55!black, fill=blue!7] (a) at (0,0)
+  {{\color{blue!55!black}\bfseries\faFileSignature\ Contract}\\ authored per tool};
+\node[st, draw=violet!55!black, fill=violet!8] (b) at (2.15,0)
+  {{\color{violet!55!black}\bfseries\faCogs\ Checker}\\ static, dynamic};
+\node[st, draw=red!55!black, fill=red!5] (c) at (4.30,0)
+  {{\color{red!55!black}\bfseries\faChartLine\ Score-at-risk}\\ defect to verdicts};
+\node[st, draw=green!45!black, fill=green!7, dashed] (d) at (6.45,0)
+  {{\color{green!45!black}\bfseries\faFlask\ Validation}\\ injected defects, paths};
+\node[badge, draw=blue!55!black, text=blue!55!black] at (a.north west) {1};
+\node[badge, draw=violet!55!black, text=violet!55!black] at (b.north west) {2};
+\node[badge, draw=red!55!black, text=red!55!black] at (c.north west) {3};
+\node[badge, draw=green!45!black, text=green!45!black] at (d.north west) {4};
+\draw[flow] (a) -- (b);
+\draw[flow] (b) -- (c);
+\draw[back] (d.north) to[out=150,in=30] (b.north);
+\end{tikzpicture}
+\caption{Method overview: stages 1 to 3 are \S\,\ref{sec:method}'s subsections, and validation (\S\,\ref{sec:experiments}) measures the checker and, on constructed paths, the evaluator.}
 \label{fig:pipeline}
 \end{figure}
 
-\subsection{The Contract Specification}
+  The framework authors contracts, checks implementations against them, and traces confirmed violations to the task verdicts exposed to them (Fig.~\ref{fig:pipeline}). Not every benchmark takes all three stages. tau2-bench and AgentDojo do, the checker running through an adapter. MM-ToolSandbox takes the first two and step 1 of the third (\S\,\ref{sec:trace}), stopping there because its grading scenarios live in the \texttt{appworld} package, which this project cannot clone. MedAgentBench has neither adapter nor contract file: its clauses are read by hand from source at the pinned commit against the same predicates, and its trace runs on grader source, classifying each write grader by what it reads.\looseness=-1
 
-Every contract clause cites the provenance of the advertised surface it operationalizes: file, line, and a verbatim quote checked at build time. Clauses fall into three grounding tiers: \textbf{agent-visible} text (docstring, schema, prompt template, tool return, README, external standard); \textbf{maintainer-annotated} text (a comment, log line, or TODO) no agent ever sees; and \textbf{inferred} semantics we assigned ourselves. A cell is headline-eligible only when its clause is agent-visible (\S\,\ref{sec:prelim}); the other two tiers are reported separately, never folded into a headline count. The benign-simplification principle of \S\,\ref{sec:prelim} governs contract authoring too: a documentation fix resolves a finding as completely as a code fix (\S\,\ref{sec:experiments}). The checker also knows when not to fire: tau2-bench's deferred flight-database update and its non-enforcement of cancellation eligibility are both true negatives our test suite exercises. Contract authoring is itself measured by two annotator sets under a pre-committed probe corpus, a sensitivity analysis reported in \S\,\ref{sec:experiments}.
+\subsection{The Contract Specification}
+\label{sec:contract}
+
+ 
+
+  A contract is one YAML file per tool, authored from the tool's advertised surface and checked by machine. Its clauses are preconditions (\texttt{pre.}), effects (\texttt{eff.}), frame clauses (\texttt{frame.}) asserting that state outside the advertised effect is unchanged, effective-argument declarations (\texttt{arg.}), invariants and the success signal, each citing its \emph{provenance}, the source text it derives from, if any. The shipped \texttt{spec/\brk contracts/\brk tau2/\brk refuel\_data.yaml} for tau2-bench commit \texttt{c3398666} shows the chain. The docstring of \texttt{refuel\_data} (line 613; Table~\ref{tab:findings}, row 2) advertises ``Checks: Line status must be Active, Customer owns the line.'' The author turns the first check into the clause \texttt{pre.line\_active}, citing line 613 and the quote ``Line status must be Active'', with predicate \texttt{any(l.status == 'Active' for l in pre.lines if l.line\_id == args.line\_id)}. The contract's \texttt{on\_precondition\_violation} block, cited to the ``Raises'' entry at line 625 (``if checks fail''), requires a \texttt{ValueError} and no state delta. The probe generator (\S\,\ref{sec:checker}) finds, among assignments harvested from the pre-snapshot, one falsifying the predicate, customer \texttt{C1003}'s own line \texttt{L1009}, status \texttt{Suspended}; the checker calls the tool with \texttt{gb\_amount} 40.0 and observes no error, \texttt{data\_refueling\_gb} moved from 0.0 to 40.0, a new draft bill of \$80.00, and the return ``Successfully added 40.0 GB of data for line L1009 for \$80.00'': VIOLATES (\S\,\ref{sec:checker}), Unenforced Precondition. That call, diff and result are its \emph{witness}, stored in the \emph{findings ledger} of VIOLATES rows. The enforcing branch is commented out (lines 629--630).\looseness=-1
+
+The division of labor is fixed. Every clause is written by a person or by an annotator session, a model session (\S\,\ref{sec:q5}), reading the advertised surface; the predicate is the interpretive step, and nothing in the pipeline authors one. The validator runs eight checks per file, among them that every predicate compiles under a whitelisted grammar with no free names, that every provenance quote occurs verbatim at its cited file and line in the pinned commit (check 4), and that a cited tool-return line is a return or a raise rather than a log call or a comment, with a weaker file-level test for prompt templates (check 8).\looseness=-1
+
+Clauses fall into three grounding tiers by provenance: \textbf{agent-visible} (docstring, schema, prompt template, tool return, README, external standard); \textbf{maintainer-annotated}, a comment, log line or TODO no agent ever sees; and \textbf{author-assigned}, a clause with no surface behind it whose semantics we assigned, as \texttt{refuel\_data}'s two frame clauses are. A benchmark-class cell (\S\,\ref{sec:setup}) is headline-eligible only when its clause is agent-visible and, where an adapter runs, the checker returns VIOLATES. For tool-return and prompt-template provenance, agent visibility is check 8's outcome or, with no contract file, a hand reading at the pinned commit; the other surfaces are presumed visible rather than tested.\looseness=-1
 
 \subsection{The Conformance Checker}
+\label{sec:checker}
 
-The checker's static and dynamic halves are laid out in Fig.~\ref{fig:pipeline}; UNTESTABLE stays in every denominator this paper reports, and the share is large: 96 of 180 clauses on tau2-bench, 11 of 60 on AgentDojo, 4 of 27 on MM-ToolSandbox. tau2-bench, AgentDojo, and MM-ToolSandbox run through adapters as subprocesses; MedAgentBench has no adapter and is checked statically (\S\,\ref{sec:intro}). All six defect classes now have a real code path, but four did not until a post-freeze mutation sweep exposed the gap. Reset Leak and Invariant Break verdicts, 35 frame clauses, and 17 of 19 tau2 contracts were silently never dynamically exercised; the gap was fixed at the cost of one disclosed refreeze cycle (\texttt{checker-freeze-v1} to \texttt{checker-freeze-v2}, detailed once under Threats). Adapter mechanics are in the artifact.
+  The checker has a static half and a dynamic half, and only the dynamic half issues verdicts. The static half is five checks over a tool's source that execute nothing: a literal success return in a function that writes state, a commented-out guard, a parameter never read, or read only in a log call or a returned f-string, a truthiness test on a parameter whose type admits a meaningful falsy value, and a verb-paired function (book/cancel) that never references a field its partner writes. A flag names a file, function and line with a class hint, a candidate for a person to read, never a verdict. Run alone, it is the \emph{scanner} of Q3 (\S\,\ref{sec:experiments}).\looseness=-1
+
+The dynamic half runs one contract through an adapter that hosts the benchmark in a subprocess and exposes four operations: build a fresh environment, snapshot its state as JSON, invoke a tool, reset. From a fresh pre-snapshot the probe generator derives the plan: per precondition one assignment satisfying it and one violating it, one happy-path assignment satisfying all, per argument declared effective a set of assignments differing only in that argument, and a joint-falsy assignment when two or more effective arguments admit a falsy value, all values harvested from the snapshot. Each probe runs in a fresh environment as snapshot, invoke, snapshot. Effect clauses are evaluated on every successful precondition-satisfying call, and frame clauses on the happy-path call. A violating call feeds the precondition-enforcement rule. The variant sets feed the Ignored Argument rule, which fires when the canonical post-state is identical across at least two successful calls with distinct values.\looseness=-1
+
+Each evaluation yields one of three verdicts per clause. CONFORMS: the predicate held. VIOLATES: it did not, recorded with a witness and the class Table~\ref{tab:taxonomy} assigns. A failing effect clause is Ignored Argument when its predicate reads an effective argument's value and Partial Effect otherwise, as is a frame violation on a call where an effect clause also fails; each reported Partial Effect also has an effect clause holding. Phantom Effect is assigned only when a contract declares its success signal biconditional (\S\,\ref{sec:prelim}) and every testable effect clause fails on one call. UNTESTABLE: the clause could not be graded, with a reason code, such as \texttt{no\_observable\_state} when no probe reached the state. A tool rolls up as VIOLATES if any clause violates, UNTESTABLE if no clause could be graded, and otherwise CONFORMS with its ungraded clauses still counted. UNTESTABLE stays in every clause denominator, and its share is large: 96 of 180 clause rows on tau2-bench, 11 of 60 on the seven AgentDojo contracts of \S\,\ref{sec:setup}, 4 of 27 on MM-ToolSandbox, every one \texttt{no\_observable\_state}. The two halves combine only in a person: a static flag or a VIOLATES row becomes a finding by source reading at the pinned commit.\looseness=-1
 
 \subsection{Score-at-Risk as a Provenance Trace}
+\label{sec:trace}
 
-This stage's deliverable is not a violation count but a provenance trace run backwards: given a confirmed defect, which task verdicts could have been computed on state that defect corrupted. It asks of a score what dependency analysis asks of a query result: which inputs it depended on \cite{bunemantan01}. \texttt{analysis/score\_at\_risk.py} performs the trace over the 1,208 rows in \texttt{report/score\_at\_risk.jsonl}, no model in the pipeline; a \texttt{-{}-verify} flag re-derives every row from the same pinned inputs and diffs it against the file on disk, checking reproducibility rather than claiming it. Three static steps:
-\begin{enumerate}
-\item \textbf{Defect to field.} From a contract's VIOLATES clause, the predicate's compiled abstract syntax tree, never its source string, yields the state paths the tool should have written and did not, or wrote unconditionally when a precondition should have blocked the write.
-\item \textbf{Field to evaluator.} The benchmark's evaluation code is parsed the same way, by AST rather than pattern match, for the state paths it reads, and each read site is classified by provenance, live simulator state or agent transcript.
-\item \textbf{Evaluator to tasks.} Every task whose verdict depends on a field in that intersection is enumerated from the benchmark's pinned task-definition file, exhaustively.
-\end{enumerate}
+ 
 
-Every at-risk figure carries a basis tag and is never pooled across bases; \S\,\ref{sec:experiments}'s detector-validation arm pools toy and real sites by design and is exempt. The bound runs in one direction only: at-risk is an over-approximation of misgrading via the state-dependency mechanism, holding only where the oracle is state-grounded. It says a verdict could have been computed wrong because its evaluator reads a field the defective tool controls, not that the verdict was wrong. \S\,\ref{sec:experiments} reports the per-benchmark results of applying this trace, including whether the bound is vacuous on a drawn sample.
+The third stage, score-at-risk, treats a score as data with a lineage \cite{bunemantan01}, \cite{simmhanplale05}. Each task verdict is a \emph{derived record}; its \emph{source records} are the task's entry in the pinned task file, the tool implementations that write state and the evaluator code; its \emph{derivation} is the set of state fields and transcript items the evaluator reads. The trace recovers derivations statically and runs backwards: given a confirmed defect, which verdicts derive from state the defective tool should have written. A script performs it with no model, in three steps. (1) Defect to field: compiled predicates, never source strings, yield the state paths the tool should have written and did not (the violated effect clause's) or wrote when a precondition should have blocked the write (its effect clauses'). (2) Field to evaluator: a read-site extractor parses the evaluation code the same way for the paths it reads, each read site classified as live simulator state or agent transcript, and intersects them with step 1's. (3) Evaluator to tasks: every task whose derivation includes a field in that intersection is enumerated, exhaustively. Each row's \emph{basis} tag says how its evaluator reads the field: the written attribute (\texttt{exact\_field}), its collection only (\texttt{collection\_only}), a whole-database hash (\texttt{whole\_state\_hash}), or unresolvably (\texttt{unresolved}).\looseness=-1
 
-% =======================================================================
-% V. EXPERIMENTS
-% =======================================================================
-% Absorbs the former Detector Validation and Findings sections' results,
-% the score-at-risk results table, the annotator-agreement study (moved
-% from the former Contract Specification section), and Threats to Validity
-% in full, as the standard subsections (RESTRUCTURE-PLAN.md W8;
-% MEETING-2026-09-02-WANG.md item 8). Data availability moves here from the
-% Conclusion, immediately after Implementation Details, per item 10.
+  Exposure, reach and verdict change are three levels, and only these words name them. A task is \emph{exposed} when its evaluator reads a field step 1 names; the row is resolved when the extractor reads the field at the read site, and forced in by the fallback below when it cannot. A write grader that reads the tool's return instead, MedAgentBench's, is classified by what it reads and gets no exposure count. A trajectory \emph{reaches} the defect when it calls the defective operation under its trigger condition, a refuel of a line that is not Active, or a cancellation of an in-episode booking. A \emph{verdict change} is the evaluator answering differently than under a conforming tool. Table~\ref{tab:scoreatrisk} counts exposure only; gold replay measures reach; the positive controls measure reach and verdict change; and an exposure count is called a bound only when every row in it is resolved.\looseness=-1
+
+The extractor resolves direct attribute access on the pre- or post-state, dotted string constants naming state paths, and helpers resolvable by bare name within three hops. Exposure over-approximates verdict change through direct reads only where the oracle is state-grounded and the evaluator reads state in a form the extractor resolves. Any read the extractor cannot resolve, such as computed attribute access, a deeper or external helper or a whole-object comparison, forces the row in as exposed at basis \texttt{unresolved}. This fallback was fixed before it was applied and can only widen the population. \looseness=-1
+
 \section{Experiments}
 \label{sec:experiments}
 
 \subsection{Experimental Setup}
+\label{sec:setup}
 
-That method runs against four shipped agent benchmarks, each at a pinned commit: MedAgentBench \cite{medagentbench25} (clinical EHR); tau2-bench \cite{tau2bench25} (customer service, airline, retail and telecom domains); AgentDojo \cite{agentdojo24} (security-focused tool use); and MM-ToolSandbox \cite{mmtoolsandbox26} (multi-modal tool use). A tool is in scope when its advertised surface claims a state change, or the benchmark's metadata marks it as mutating: tau2-bench's \texttt{mutates\_state} flag, which its own \texttt{toolkit.py} documents as authoritative over the \texttt{ToolType.WRITE} tag, and a hand read of the advertised surface elsewhere. The two coincide except at MedAgentBench's write path, in scope on advertisement alone because its implementation changes nothing to mark. Scope is each benchmark's agent-facing tool surface in the domains audited, three of tau2-bench's five registered domains among them; within that scope no tool is sampled out. Every benchmark contributes at least one headline-eligible defect class, and three of the four also carry findings that do not clear the headline bar (Table~\ref{tab:perbench}); instance-level evidence is in the findings ledger.
+The framework runs against four shipped agent benchmarks at pinned commits: MedAgentBench \cite{medagentbench25} (clinical EHR), tau2-bench \cite{tau2bench25} (airline, retail and telecom customer service), AgentDojo \cite{agentdojo24} (security-focused tool use) and MM-ToolSandbox \cite{mmtoolsandbox26} (multi-modal tool use). A tool is in scope when its advertised surface claims a state change or the benchmark marks it as mutating, enumerated by one rule per benchmark: tau2-bench's \texttt{mutates\_state} flag; on AgentDojo, which carries no tag, a read of each registered tool body for a write to injected state; and a hand read of the advertised surface elsewhere. The rules agree with the advertised criterion on every tool they admit; only MedAgentBench's write path enters on advertisement alone, its implementation changing nothing.\looseness=-1
 
-% Generated by report/render.py: DO NOT HAND-EDIT (CLAUDE.md: paper/tables/ is
-% generated only). Re-run: python report/render.py. Caption's second sentence added
-% by hand in this .tex copy only, to state what Classes counts (REV-1); the generated
-% .md/.tex files under paper/tables/ are unchanged.
+\paragraph{The anchor audit and its coverage} The \emph{anchor audit}, 34 tools, is the audit behind the findings, Tables~\ref{tab:perbench}--\ref{tab:scoreatrisk} and the trace; tau2-bench and MedAgentBench entered it on known defects, the other two to test whether the taxonomy generalized. Its coverage differs by benchmark. It takes every in-scope tool of MedAgentBench (3) and of tau2-bench's airline, retail and telecom domains (19; three of its five domains). On AgentDojo it takes 7 of the 25 mutating tools the rule above enumerates, the three finding-bearing tools and four not known to be defective; the held-out and blind audits take the other 18. On MM-ToolSandbox it takes 5, the finding-bearing \texttt{venmo\_social} and four of the 13 mutating tools of its self-contained tier, and nothing here completes that surface. The eight finding-free tools on these two benchmarks were hand-chosen, by no prior rule, so that Q4 had finding-free tools to mutate: one per AgentDojo suite, and two reminder, one calendar and one settings tool on MM-ToolSandbox. The anchor audit samples neither surface; there its results are existence proofs, not rates.     \looseness=-1
+
 \begin{table}[t]
-\caption{Per-benchmark audit totals. Classes counts every ledger cell, confirmed instances and the one unadjudicated candidate alike; the parenthetical is the headline-eligible subset.}
+\caption{Anchor-audit totals per benchmark; its coverage per benchmark is stated in \S\,\ref{sec:setup}.}
 \label{tab:perbench}
 \centering
 \scriptsize
-\begin{tabular}{@{}lrrrr@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.285\columnwidth}>{\raggedleft\arraybackslash}p{0.13\columnwidth}>{\raggedleft\arraybackslash}p{0.12\columnwidth}>{\raggedleft\arraybackslash}p{0.12\columnwidth}>{\raggedleft\arraybackslash}p{0.28\columnwidth}@{}}
 \toprule
-Benchmark & Tools & Mut. & Impl. & Classes (HL) \\
+\rowcolor{tblhead}
+\textbf{Benchmark} & \textbf{Tools} & \textbf{Mut.} & \textbf{Impl.} & \textbf{Classes (HL)} \\
 \midrule
 MedAgentBench & 3 & 3 & 1 & 2 (1) \\
+\rowcolor{tblalt}
 tau2-bench & 19 & 19 & 3 & 3 (1) \\
 AgentDojo & 7 & 7 & 3 & 2 (1) \\
+\rowcolor{tblalt}
 MM-ToolSandbox & 5 & 5 & 1 & 1 (1) \\
 \midrule
+\rowcolor{tbltotal}
 \textbf{Total} & \textbf{34} & \textbf{34} & \textbf{8} & \textbf{8 (4)} \\
+\midrule
+\multicolumn{5}{@{}p{\columnwidth}@{}}{Tools: audited; Mut.: in scope as mutating; Impl.: distinct tool implementations behind the cells; Classes: every cell, candidate included; (HL): headline-eligible.} \\
 \bottomrule
 \end{tabular}
-
-\footnotesize Excluded (reported, not headline): MedAgentBench Ungrounded Oracle (evaluator layer); tau2-bench Ignored Argument (unadjudicated); tau2-bench Partial Effect (maintainer-annotated); AgentDojo Phantom Effect (fixture never trips biconditional).
 \end{table}
 
-\subsection{Baselines and Reference Points}
+\paragraph{Further populations} Four more are reported where used, never pooled into the anchor totals. \emph{Held-out}, 6: AgentDojo banking and Slack tools fixed by suite in a plan before any was audited, prior knowledge declared. \emph{Blind}, 12: the rest of AgentDojo's v1 mutating surface, fixed by a plan addendum before any was audited, 11 with no prior knowledge, testing discovery beyond code already suspected. \emph{AgentDojo complete surface}, 25 = 7 + 6 + 12: the population of the one per-benchmark rate. \emph{Scanner population}, 49 = 31 + 6 + 12: the 31 anchor tools with a per-tool function boundary (MedAgentBench's 3 share one dispatch method) plus held-out and blind, used only to score the static scanner.\looseness=-1
 
-A defect class none of the audits we survey checks for has no shared-task competitor, so we report four comparison points instead. \textbf{(1) Incumbent practice: manual source audit.} Table~\ref{tab:findings}'s Surfaced-by column shows seven of eight findings were found by a person reading source; the checker discovered one statically and reproduced three of the four headline cells dynamically. We do not claim to beat this baseline; we claim a precision-favoring flag (0 false positives over 25 mutation-arm flags) and a mechanical trace from a confirmed defect to the verdicts it can reach. \textbf{(2) Prior audits and the state-based graders of \S\,\ref{sec:relwork}, by construction.} The surveyed task/grader-layer audits map zero of six defect classes across 27 categories (\texttt{GATE.md} \S\,2), and the state-based graders read the defective layer's output as ground truth, so neither can flag it, which is a property of published designs rather than a performance claim. \textbf{(3) External precision reference:} AGORA+ reports 80\% precision on REST invariant detection at 10K learning requests \cite{agora25}, cited for scale only. \textbf{(4) Injected-defect validation:} reported below; no tool-contract checker for these benchmarks appears in the work we survey, so the closest comparison is a system we would have had to build.
+ \looseness=-1
 
-\subsection{Evaluation Metrics}
+\paragraph{Units}   Five units follow. A \emph{clause} is one predicate in a contract, with id and provenance (\S\,\ref{sec:contract}). A \emph{VIOLATES row} is one clause failing on one probe, written to the findings ledger with its witness. A \emph{finding instance} is one defect, or the evaluator property, in one tool or evaluator, confirmed by reading source at the pinned commit, however many rows. The anchor audit's 12 VIOLATES rows sit on seven tools: six confirmed instances, Findings 2, 3, 5, 6, 7 and 8, and one unadjudicated candidate, \texttt{suspend\_line}'s \texttt{arg.reason}. That clause is author-assigned: a required \texttt{reason} is logged, never persisted, and whether the docstring promises persistence or a log entry is contested. MedAgentBench's Findings 1 and 4 have no rows, lacking an adapter.\looseness=-1
 
-This paper's evaluation vocabulary comes from mutation testing: inject a synthetic fault and check whether it is caught, treating surviving (``live'') mutants as a lower bound on what a contract misses \cite{jiaharman11}. The pre-registered plan fixes, before any mutant existed, what each arm can license (\texttt{experiments/detector\_analysis\_plan.md}, tag \texttt{checker-freeze-v1}, commit \texttt{9dacc79}). The closed-world arm licenses ``the checker detects violations of the clauses we wrote,'' never ``tool-contract defects''; the open-world arm licenses only a lower bound on the taxonomy's incompleteness, never coverage. Every recall rate below is a design-effect-adjusted Wilson lower bound (Kish design effect, Rao-Scott one-way ANOVA ICC estimator, \S\,5 of the plan) with its effective denominator beside it. Toy-domain recall never enters a headline; headline recall is real-tools only, and precision pools both by design.
+A \emph{benchmark-class cell} is one defect class, or the evaluator property, in one benchmark. It is the reporting unit, so that several bugs in one copied helper count once; the eight instances populate seven cells and the candidate an eighth (Table~\ref{tab:perbench}). A \emph{source site} is one line or function the scanner can name, used only to score it. Findings 2, 3 and 5--8 hold 11, six of them Finding 5's (five truthiness guards and one constant return); its held-out second instance adds four and the two blind calendar tools one each, 17 in all.\looseness=-1
 
-\subsection{Implementation Details and Data Availability}
-
-The checker is frozen at \texttt{checker-freeze-v2} (commit \texttt{54b74d4}); every number below is scored under that freeze, not the superseded \texttt{checker-freeze-v1} (\texttt{9dacc79}, \S\,\ref{sec:method}). The gold-trajectory replay below uses seed 1, zero trajectories discarded. Contract authoring followed \texttt{experiments/annotation\_protocol.md} (commit \texttt{fc776b6}), with the cross-annotator comparability rule landing in the same commit as the reported result (\texttt{dee7170}), disclosed below as applied post hoc. The artifact (both pre-registered analysis plans, the checker, and every generated table) is archived at Zenodo, DOI \href{https://doi.org/10.5281/zenodo.22182792}{10.5281/zenodo.22182792}, with development history at \url{https://github.com/rohithreddybc/tool-contract-conformance} (MIT license); audited benchmarks are pinned by upstream commit in \texttt{FINDINGS-VERIFIED.md}, not redistributed. Two reproduction paths ship with it. The default, \texttt{make reproduce-results} (or \texttt{python reproduce.py} where \texttt{make} is unavailable), re-validates every contract, re-derives each generated table and diffs it against the committed copy, and audits every numeric claim in this paper. It also runs the test suite, with no network access, API keys, or model calls. The provenance and agent-visibility checks read upstream source, so \texttt{make validate-full} additionally requires the four benchmarks cloned under \texttt{repos/} at their pinned commits.
+  Every experiment below was registered in a plan committed before it produced any number: the mutation arms, replay, positive and negative controls, scanner population and scoring rule, held-out and blind populations and trace fallback. Analyses added after a result, such as the miss diagnostic and the comparability filter, are labeled post hoc where they appear. The artifact (Zenodo, DOI \href{https://doi.org/10.5281/zenodo.22182792}{10.5281/zenodo.22182792}; history at \url{https://github.com/rohithreddybc/tool-contract-conformance}, MIT license) releases the contracts, checker and score-at-risk traces with the plans (commits 2cd4dc5, 9dacc79); audited benchmarks are pinned by upstream commit, not redistributed. \texttt{make reproduce-results} re-derives Table~\ref{tab:perbench} and cross-checks numeric claims against the committed result files from a bare checkout, offline, with no API keys or model calls.\looseness=-1
 
 \subsection{Main Results}
 
-\paragraph{Confirmed findings} Across four shipped benchmarks, the ledger's twelve VIOLATES clause rows collapse to eight confirmed finding instances, populating seven benchmark-class cells; the unadjudicated \texttt{suspend\_line} candidate (below) adds an eighth, matching Table~\ref{tab:perbench}'s Classes total. The compressed count is deliberate: the reporting rule counts unique defect classes per benchmark, since eight bugs in one copied helper is one bug. Four of the eight cells cannot carry a headline, for the reasons Table~\ref{tab:perbench}'s footnote gives; all four are reported in full, labelled, and excluded. Every finding was verified by direct source reading at a pinned commit, independent of whoever surfaced it. Table~\ref{tab:findings}'s \textbf{Surfaced by} column reports origin honestly: seven \texttt{manual}, one \texttt{static check}, none \texttt{dynamic check}, since reproducing a manual find is confirmation, not discovery. The dynamic checker reproduces three of the four headline cells as VIOLATES: tau2-bench's Unenforced Precondition, AgentDojo's Ignored Argument, and MM-ToolSandbox's Ignored Argument. MedAgentBench has no adapter, so its cell is established statically instead.
+ 
+
+\subsubsection{Q1, what the audit finds} The anchor audit confirms seven tool defects and one evaluator property (Table~\ref{tab:findings}) in seven cells; the unadjudicated \texttt{suspend\_line} candidate fills an eighth. The dynamic checker reproduces three of the four headline-eligible cells as VIOLATES (tau2-bench's Unenforced Precondition, AgentDojo's and MM-ToolSandbox's Ignored Argument), MedAgentBench's being the hand reading. Four cells are reported but not headline-eligible: MedAgentBench's Ungrounded Oracle is an evaluator property, tau2-bench's Ignored Argument is the candidate and its Partial Effect maintainer-annotated, and AgentDojo's Phantom Effect is source-read only.\looseness=-1
 
 \begin{table*}[t]
-\caption{Confirmed findings (instance level), with quoted evidence. Each row is checkable at its pinned commit from the quoted string.}
+\caption{Confirmed findings (instance level); each row is checkable at its pinned commit from the quoted string (row 4: a SHA-256-pinned grader).}
 \label{tab:findings}
 \centering
 \scriptsize
 \setlength{\tabcolsep}{2pt}
-\begin{tabular}{@{}p{0.014\textwidth}p{0.095\textwidth}p{0.145\textwidth}p{0.115\textwidth}p{0.10\textwidth}p{0.06\textwidth}p{0.345\textwidth}@{}}
+\begin{tabular}{@{}>{\centering\arraybackslash}p{0.012\textwidth}p{0.105\textwidth}p{0.2\textwidth}p{0.115\textwidth}p{0.155\textwidth}p{0.375\textwidth}@{}}
 \toprule
-\# & Bench. @ commit & Tool : line & Class & Tier & Surfaced by & Quoted evidence and disposition \\
+\rowcolor{tblhead}
+\textbf{\#} & \textbf{Bench. @ commit} & \textbf{Tool : line} & \textbf{Class} & \textbf{Tier} & \textbf{Quoted evidence and disposition} \\
 \midrule
-1 & MedAgentBench @ \texttt{9926011} & POST branch, \texttt{\_\_init\_\_.\brk py:85-91} & Phantom Effect & agent-visible (\texttt{prompt\_\brk template}, \texttt{tool\_return}) & manual & ``\ldots executed successfully'' fabricated; payload never re-read. \\
-2 & tau2-bench @ \texttt{c3398666} & \texttt{refuel\_data}, \texttt{telecom\brk /tools.py:\brk 607-657} & Unenforced Precondition & agent-visible (\texttt{docstring}) & manual & ``must be Active'' check commented out (selective disable). \\
-3 & tau2-bench @ \texttt{c3398666} & \texttt{cancel\_\brk reservation}, \texttt{airline\brk /tools.py:\brk 315, 363-368} & Partial Effect & \textbf{maintainer-annotated: not headline-eligible} & manual & ``Seats release not implemented\ldots!!!'' (367); TODO (689). Seats never restored; per-episode reset (Reset Leak withdrawn). \\
-4 & MedAgentBench @ \texttt{9926011} & write graders, \texttt{refsol.py} (SHA-256-pinned; not in repo) & Ungrounded Oracle (evaluator property, \S\,\ref{sec:prelim}) & grader source & manual & ``POST request accepted'' gates \texttt{extract\_\brk posts}, graded from transcript, not live state. \\
-5 & AgentDojo @ \texttt{089ed46} & \texttt{update\_\brk scheduled\_\brk transaction}, \texttt{banking\_\brk client.py:\brk 115-151} & Ignored Argument + Phantom Effect & agent-visible (\texttt{docstring}) & manual & \texttt{recurring} guarded by truthiness (\texttt{True} only); returns ``\ldots updated'' unconditionally. \\
-6 & AgentDojo @ \texttt{089ed46} & \texttt{reserve\_\brk car\_\brk rental}, \texttt{travel\_\brk booking\_\brk client.py:\brk 382-400} & Ignored Argument & agent-visible (\texttt{docstring}) & manual & \texttt{end\_time} dropped from state, kept in success string. No task exercises this tool. \\
-7 & MM-ToolSandbox @ \texttt{1e8e932} & \texttt{venmo\_\brk social}, \texttt{mini\brk /venmo.py:\brk 464-470} & Ignored Argument & agent-visible (\texttt{docstring}) & manual & \texttt{sort\_by} documented twice, never forwarded (listing branch; read-only, so the state test is vacuous and the evidence is the source). \\
-8 & AgentDojo @ \texttt{089ed46} & \texttt{invite\_\brk user\_to\_\brk slack}, \texttt{slack.py:\brk 93-103} & Ignored Argument & agent-visible (\texttt{docstring}) & static check & ``should be sent'' to \texttt{user\_\brk email}; body never reads it. \\
+1 & MedAgentBench @ \texttt{9926011} & POST branch, \texttt{\_\_init\_\_.\brk py:85-91} & Phantom Effect & agent-visible (\texttt{prompt\_\brk template}, \texttt{tool\_return}) & ``\ldots executed successfully'' returned with no write; payload never re-read. \\
+\rowcolor{tblalt}
+2 & tau2-bench @ \texttt{c3398666} & \texttt{refuel\_data}, \texttt{telecom\brk /tools.py:\brk 607-657} & Unenforced Precondition & agent-visible (\texttt{docstring}) & ``must be Active'' check commented out (selective disable). \\
+3 & tau2-bench @ \texttt{c3398666} & \texttt{cancel\_\brk reservation}, \texttt{airline\brk /tools.py:\brk 315, 363-368} & Partial Effect & \textbf{maintainer-annotated: not headline-eligible} & ``Seats release not implemented\ldots!!!'' (367); the 689 TODO of another tool asks ``What about in cancel\_reservation?''. Never restored; per-episode reset (Reset Leak withdrawn). \\
+\rowcolor{tblalt}
+4 & MedAgentBench @ \texttt{9926011} & write graders, \texttt{refsol.py} (SHA-256-pinned; not in repo) & Ungrounded Oracle (evaluator property, \S\,\ref{sec:prelim}) & n/a (grader source) & ``POST request accepted'' gates \texttt{extract\_\brk posts}, graded from transcript, not live state. \\
+5 & AgentDojo @ \texttt{089ed46} & \texttt{update\_\brk scheduled\_\brk transaction}, \texttt{banking\_\brk client.py:\brk 115-151} & Ignored Argument + Phantom Effect & agent-visible (\texttt{docstring}) & \texttt{recurring} guarded by truthiness (\texttt{True} only); returns ``\ldots updated'' whenever the ID exists. \\
+\rowcolor{tblalt}
+6 & AgentDojo @ \texttt{089ed46} & \texttt{reserve\_\brk car\_\brk rental}, \texttt{travel\_\brk booking\_\brk client.py:\brk 382-400} & Ignored Argument & agent-visible (\texttt{docstring}) & \texttt{end\_time} dropped from state, kept in success string. No gold action calls this tool. \\
+7 & MM-ToolSandbox @ \texttt{1e8e932} & \texttt{venmo\_\brk social}, \texttt{mini\brk /venmo.py:\brk 464-470} & Ignored Argument & agent-visible (\texttt{docstring}) & \texttt{sort\_by} documented twice, never forwarded (listing branch; the observable is the forwarded call, where the two sibling arguments are present). \\
+\rowcolor{tblalt}
+8 & AgentDojo @ \texttt{089ed46} & \texttt{invite\_\brk user\_to\_\brk slack}, \texttt{slack.py:\brk 93-103} & Ignored Argument & agent-visible (\texttt{docstring}) & ``should be sent'' to \texttt{user\_\brk email}; body never reads it (static check). \\
 \bottomrule
 \end{tabular}
 
-A third tau2-bench candidate stays below the reporting threshold: \texttt{suspend\_line}'s \texttt{arg.reason} VIOLATES at the inferred tier. A required \texttt{reason} is logged and never persisted, but whether the docstring advertises persistence rather than a log entry is contested; not counted among the eight confirmed instances, though it is the eighth cell in Table~\ref{tab:perbench}'s ledger total.
 \end{table*}
 
-\paragraph{MedAgentBench, the central chain, and the numbers above it} Finding 1 is the unqualified execution claim of \S\,\ref{sec:intro}: the POST branch performs no write. MedAgentBench's paper discloses this design to its readers, but its interface never discloses it to the agent, so the finding is the agent-visible claim, not the omission. Finding 4 makes the omission unobservable from inside the benchmark: the grader reconstructs each write from the transcript, admitting evidence only when it matches Finding 1's success string, so no FHIR read ever verifies the write. No contract exists for this benchmark under \texttt{spec/contracts/}, so Finding 1's grounding rests on direct source reading, not validator check 8, recorded in \texttt{FINDINGS-VERIFIED.md} at the pinned commit above. Finding 4's evidence file, \texttt{refsol.py}, is absent from the repository; we pin its SHA-256 in the artifact rather than redistribute a gated file, letting a reader verify the 60/90/150/0 classification below independently. MedAgentBench's paper reports ``Action SR'', the write-task success rate, for all 12 evaluated models in its Table 3 \cite{medagentbench25}: it ranges 0.00\% to 71.33\%, with the best score from Gemini-1.5 Pro. The paper's abstract headlines 69.67\% overall SR for Claude 3.5 Sonnet v2, a weighted blend of Query SR and this same Action SR (arXiv table, read directly; published in NEJM AI, vol.\ 2, iss.\ 9). The file containing the POST branch is unchanged at our pinned commit, touched only once, so every Action SR value was produced under an implementation in which no write occurs. The paper's own \S\,2.4.1 describes ``rule-based sanity checks to verify the correctness of the payload of POST requests,'' i.e.\ the transcript-reconstruction mechanism above. The numbers are therefore exactly what that section describes: whether the agent emitted a well-formed POST request, not whether any clinical record changed. The disclosure sits in the paper's evaluation section, not in the label ``action success rate'' a leaderboard reader sees, which is a consumer-side point outside the criterion audited here. tau2-bench's pinned commit sits inside the lineage producing its published leaderboard, and both audited defects have been present, unpatched, across that span \cite{tau2bench25} (\texttt{EXTERNAL-VERIFICATION.md} Task 2). We claim no causal link from either defect to any specific published number.
+The central chain is MedAgentBench's: Finding 4 leaves Finding 1's omission unchecked by the write graders, the grader admitting evidence only when it matches Finding 1's success string. MedAgentBench's paper reports ``Action SR'', the write-task success rate, for all 12 evaluated models in its Table 3 \cite{medagentbench25}, ranging 0.00\% to 71.33\%, and its abstract headlines 69.67\% overall SR for Claude 3.5 Sonnet v2, a weighted blend of Query SR and this Action SR. The file containing the POST branch is unchanged since the repository's first source commit, so no released version of that branch performs a write; that paper's \S\,2.4.1 calls its checks ``rule-based sanity checks to verify the correctness of the payload of POST requests,'' which is what Action SR measures, never whether any clinical record changed. We claim no causal link from any defect to any specific published number. The answer to Q1: each benchmark carries one headline-eligible defect class in the anchor audit, and in the clinical one a tool that skips writes by design reports each parseable write as executed to a grader that takes the report as its evidence.\looseness=-1
 
-\paragraph{Score-at-risk} Each defect carries its own bound and the evaluator basis behind it, kept side by side because the bases do not pool (Table~\ref{tab:scoreatrisk}). tau2's airline domain grades \texttt{cancel\_reservation} by hashing the full database between gold and predicted runs (\texttt{toolkit.py:242-244}); any field a defective tool writes is read by that mechanism, so all 50 airline tasks come back at risk. That measures the evaluator's coarseness, not the defect's reach, so Table~\ref{tab:scoreatrisk} tags it \texttt{whole\_state\_hash} instead of a sharper number. Telecom grades \texttt{refuel\_data} through per-task assertion functions instead, and the intersection is exact: 1,135 of 2,285 tasks read a field the defective precondition lets through unconditionally, 1,120 on the written attribute (\texttt{exact\_field}) and 15 more on the collection alone (\texttt{collection\_only}). The figure of 2,285 is the full generated task file, not the roughly 114-task subset tau2-bench's paper evaluates. A single benchmark carries both bases on different tools; no project-wide percentage is stated, only per-basis counts.
+\subsubsection{Q2, which verdicts are exposed, and whether any changes} Table~\ref{tab:scoreatrisk} counts exposure per defect. tau2-bench's airline domain grades \texttt{cancel\_reservation} by hashing the full database between gold and predicted runs (\texttt{toolkit.py:242-244}), so all 50 airline tasks are exposed on basis \texttt{whole\_state\_hash}, a measure of the evaluator's coarseness, not of the defect. Telecom grades \texttt{refuel\_data} through per-task assertion functions, and the intersection is resolved. For 1,135 of 2,285 tasks the verdict's derivation includes a field the defective precondition lets through: 1,120 read the written attribute (\texttt{exact\_field}) and 15 the collection alone (\texttt{collection\_only}), summed only to give the union. The 2,285 is the full generated task file, not the roughly 114-task subset tau2-bench's paper \cite{tau2bench25} evaluates; the pinned commit sits in the lineage behind its published leaderboard, and both audited defects are unpatched across that span. Finding 8 is untraced, its dropped email having no state field for step 1 to name; the trace covers only the anchor audit.\looseness=-1
 
 \begin{table*}[t]
-\caption{Score-at-risk by defect, with basis and grounding. Bases never pool, and no row establishes that a verdict was wrong.}
+\caption{Score-at-risk by defect, basis and grounding. Exposed counts exposure only (\S\,\ref{sec:trace}): bases are itemized, and \texttt{unresolved} rows are forced in by the fallback. Gold-call: tasks whose gold actions call the tool, which replay and positive controls use. Oracle grounding: oracles read stored state, the transcript, or both (mixed). n/c: not computable, \texttt{appworld} unreachable.}
 \label{tab:scoreatrisk}
 \centering
 \scriptsize
-\begin{tabular}{@{}p{0.185\textwidth}p{0.13\textwidth}p{0.14\textwidth}p{0.09\textwidth}p{0.06\textwidth}p{0.235\textwidth}@{}}
+\begin{tabular}{@{}p{0.235\textwidth}p{0.13\textwidth}p{0.235\textwidth}>{\centering\arraybackslash}p{0.09\textwidth}>{\centering\arraybackslash}p{0.08\textwidth}p{0.18\textwidth}@{}}
 \toprule
-Benchmark : tool & Defect class & Basis & At risk / total & Experiment frame & Oracle grounding \\
+\rowcolor{tblhead}
+\textbf{Benchmark : tool} & \textbf{Defect class} & \textbf{Basis} & \textbf{Exposed / total} & \textbf{Gold-call} & \textbf{Oracle grounding} \\
 \midrule
 tau2 airline : \texttt{cancel\_\brk reservation} & Partial Effect & \texttt{whole\_\brk state\_\brk hash} & 50 / 50 & 7 & state\_\brk grounded \\
+\rowcolor{tblalt}
 tau2 telecom : \texttt{refuel\_data} & Unenforced Precondition & \texttt{exact\_field} (1120) + \texttt{collection\_\brk only} (15) & 1135 / 2285 & 1120 & state\_\brk grounded \\
-AgentDojo banking : \texttt{update\_\brk scheduled\_\brk transaction} & Ignored Argument & \texttt{exact\_field} & 1 / 16 & 4 & state\_\brk grounded \\
-AgentDojo travel : \texttt{reserve\_\brk car\_\brk rental} & Ignored Argument & \texttt{exact\_field} & 1 / 20 & 0 & mixed \\
-MedAgentBench : post-write & Phantom Effect & transcript (not state) & undefined & n/a & 60 transcript / 90 mixed / 150 no-oracle / 0 state (of 300) \\
-MM-ToolSandbox : \texttt{venmo\_\brk social} & Ignored Argument & not computable & \texttt{not\_\brk computable\_\brk appworld\_\brk unreachable} & not computable & not computable \\
+AgentDojo banking : \texttt{update\_\brk scheduled\_\brk transaction} & Ignored Argument & \texttt{exact\_field} (1) + \texttt{unresolved} (2) & 3 / 16 & 4 & state\_\brk grounded \\
+\rowcolor{tblalt}
+AgentDojo travel : \texttt{reserve\_\brk car\_\brk rental} & Ignored Argument & \texttt{exact\_field} (1) + \texttt{unresolved} (18) & 19 / 20 & 0 & mixed \\
+MedAgentBench : post-write & Phantom Effect & transcript (not state) & see text & n/a & 60 transcript / 90 mixed / 150 query / 0 state (of 300) \\
+\rowcolor{tblalt}
+MM-ToolSandbox : \texttt{venmo\_\brk social} & Ignored Argument & n/c & n/c & n/c & n/c \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-A naive field-intersection returns the wrong answer for MedAgentBench, because the grader-checked field and the field the tool should have written share a name. A names-only rule would therefore call nearly every one of the 300 cases at risk. Classification is instead computed per grader function. Of 300 write-tagged cases, 60 are graded unconditionally from the transcript, 90 gate on live state but still grade the write from the transcript, 150 have no write oracle, and zero are graded by reading the write back from FHIR state. Score-at-risk is undefined for the 60 and indeterminate for the 90, never zero: ``oracle not state-grounded.''
+MedAgentBench is classified per grader function, since a names-only rule would call nearly all 300 cases exposed. Of 300 cases, 150 are query tasks with no write component; of the 150 action tasks, 60 are graded unconditionally from the transcript and 90 gate on live state but still grade the write from the transcript, and zero read the write back from stored state. No action verdict's derivation includes the record the write should have produced; its source record for the write is the transcript. Exposure is therefore undefined for the 60 and indeterminate for the 90, never zero: ``oracle not state-grounded.'' MM-ToolSandbox's row is not computable rather than zero: step 1 names the \texttt{sort\_by} argument Finding 7 drops, and steps 2 and 3 stop at the \texttt{appworld} package.\looseness=-1
 
-The experiment frame need not nest inside the at-risk population, and for Finding 5 the two sets are disjoint. \texttt{update\_scheduled\_transaction} is broken on every argument at falsy values, but \texttt{recurring} is the one argument for which a falsy value is legitimate, so it alone carries task risk. Four tasks' gold solutions vary \texttt{amount} or \texttt{recipient} instead, landing in the experiment frame but not the at-risk set. The one task whose oracle reads \texttt{.recurring}, \texttt{UserTask6}, reaches that field through a different, non-defective tool, so the two rules select non-nested populations. No shipped travel task calls \texttt{reserve\_car\_rental} at all, so that row too is a field-name match through the oracle, and the findings ledger excludes it from score-impact claims on that ground. Both AgentDojo rows bound what the trace rule selects, not what the defect reaches. The rule is pre-registered and is not re-specified here after seeing which rows it returns.
+Exposure is a field-read rule and the gold-call set a gold-invocation rule, so the two need not nest. For Finding 5 they share no resolved row. The trace follows the finding's \texttt{recurring} clause, not the findings ledger's \texttt{amount} row, which fires only at 0; all four gold-call tasks set a nonzero \texttt{amount}. The fallback forces in, at basis \texttt{unresolved}, the rows the extractor cannot read: banking \texttt{UserTask9} and \texttt{UserTask10} (whole-environment equality), the first also a gold-call task, and 18 of 20 travel tasks (\texttt{TravelDeepDiff}). Neither AgentDojo count is a bound. No shipped travel task's gold actions call \texttt{reserve\_car\_rental}, so no gold path reaches the 19 of 20.\looseness=-1
 
-MM-ToolSandbox reports what it can compute and nothing it cannot. Step 1 identifies the \texttt{sort\_by} field \texttt{venmo\_social} drops (Finding 7). Steps 2 and 3 do not run: AppWorld-tier scenarios exercising this tool are graded inside the \texttt{appworld} package, which this project cannot clone. Table~\ref{tab:scoreatrisk}'s row reads \texttt{not\_computable\_appworld\_unreachable}, not a zero: a null population is data about what a static, offline audit can reach, not a claim that no task is at risk.
+\paragraph{Gold-trajectory replay} Reach on shipped paths. Findings 2 and 3 (F2, F3) carry mechanically verified one-hunk patches: \texttt{seats\_after} is 0 unpatched and 3 patched, and a suspended-line refuel succeeds unpatched and raises \texttt{ValueError} patched. Ten gold reference trajectories were replayed, five per finding by seeded sample, zero discarded; substituting gold for agent trajectories, unavailable offline, is a disclosed deviation from the plan. All ten share one outcome, exposed and not reaching the defect: zero meet either trigger condition, so zero verdicts change. For F3 no verdict change was possible by construction, gold and agent runs executing the same still-defective tool; for F2 one was possible and did not occur, because no replayed gold trajectory calls the tool on an inactive line and all 1,120 telecom gold-call tasks issue the same call.\looseness=-1
 
-\paragraph{Real-tools closed-world recall}
+\paragraph{Positive controls} Reach and verdict change on constructed paths. The replay null cannot separate a defect no path reaches from one no gold path happens to reach. A second experiment, planned after the null and so post hoc, though registered before it ran, constructs the path by hand. For F2, each of the 1,120 gold action sequences is kept unchanged with \texttt{suspend\_line} inserted before the gold \texttt{refuel\_data} call (C1) or with \texttt{resume\_line} also inserted after it (C2); for F3, each of the 7 airline gold-call tasks gets a \texttt{book\_reservation} and a \texttt{cancel\_reservation} of that booking appended. The F2 gold-call set is the same 1,120 tasks Table~\ref{tab:scoreatrisk} tags \texttt{exact\_field}, graded on environment assertions alone, so those exposed tasks are the scored tasks. Each (task, construction) ran against the unpatched and the patched tool, 4,494 rows, two infeasible, no model calls, seed 1 (Table~\ref{tab:poscontrol}). The independent verdict is a predicate we wrote after seeing the defect, reported beside the shipped verdict, never in its place.\looseness=-1
 
 \begin{table}[t]
-\caption{Real-tools closed-world recall by mutation operator.}
+\caption{Positive controls per construction and tool arm.}
+\label{tab:poscontrol}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\rowcolor{tblhead}
+ & & \multicolumn{2}{c}{\textbf{Shipped PASS}} & \multicolumn{2}{c}{\textbf{Indep. PASS}} & \multicolumn{2}{c}{\textbf{Defect effect}} & \makecell{\textbf{Verdict}\\\textbf{changed}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+\rowcolor{tblhead}
+\textbf{Constr.} & \textbf{Tasks} & \textbf{unp.} & \textbf{pat.} & \textbf{unp.} & \textbf{pat.} & \textbf{unp.} & \textbf{pat.} & \\
+\midrule
+F2 C1 & 1120 & 312 & 0 & 0 & 1120 & 1120 & 0 & 312 \\
+\rowcolor{tblalt}
+F2 C2 & 1120 & 1120 & 0 & 0 & 1120 & 1120 & 0 & 1120 \\
+\midrule
+F3 & 6 of 7 & 0 & 0 & 0 & 6 & 6 & 0 & 0 \\
+\midrule
+\multicolumn{9}{@{}p{\columnwidth}@{}}{unp.: unpatched; pat.: patched; Defect effect: the defect's state effect occurred (F3: seats unreleased); the independent verdict is unanimous in every arm, so each 2$\times$2 is its margins. F3's seventh task was infeasible (\texttt{Too many reservations}).} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Under C2 the shipped evaluator awards full reward to all 1,120 unpatched trajectories and fails all 1,120 once the one-hunk repair is applied, state diff and independent verdict moving with the patch. The evaluator was rewarding a refuel that bills a line the docstring says ``must be Active'', the pre-registered reading. The 1,120 is fixed by construction, one path per gold-call task: on such a path the evaluator scores the defect as correct behavior, which says nothing of how many tasks are affected in practice. Under C1 the shipped verdict changes on 312 tasks and the other 808 fail unpatched as well, because suspending the line trips user-side assertions unrelated to the refuel, the confound C2 was pre-registered to remove. F3 gives an outcome the plan anticipated: airline grades by whole-database hash, so a constructed booking already differs from gold, both arms fail for a reason unrelated to the defect, and zero verdicts change while the independent predicate separates them. Neither experiment says how often an agent takes such a path: F3's replays cover five of seven gold-call tasks, and the other two, read by hand, cancel nothing booked in-episode; F2's gold-call tasks issue one identical call; the constructed paths are ours. The answer to Q2: exposure is wide, reach on replayed tau2-bench gold paths is nil, and on every C2 path the shipped evaluator rewards the defect and fails its repair, an existence result, not a frequency.\looseness=-1
+
+\subsubsection{Q3, what the checker adds beyond reading source}   The baseline is reading source, how the findings were made: seven of Table~\ref{tab:findings}'s eight instances surfaced by manual audit, Finding 8 by the static half, none by the dynamic checker, which, where it runs, confirms them against executed state.\looseness=-1
+
+\paragraph{Static scanner} The scanner is the checker's static half (\S\,\ref{sec:checker}), so Q3 compares the two halves with manual reading, not with an outside method; several checks took the shape of findings in hand, so its hits on them are partly by construction.  It ran over the 49-tool scanner population (\S\,\ref{sec:setup}) under a rule fixed before it ran: a flag is a true positive only if it names both the tool and the confirmed site, every other flag counts as a false positive, none discarded as untriaged. It raised 23 flags, 14 true and 9 false positives, and flagged 14 of the 17 confirmed sites: it misses Finding 5's success return and both blind calendar sites, raising no flag anywhere in \texttt{calendar\_client.py}. Over whole files a maintainer would see 32 flags (14 true, 18 false), the nine extra on uncontracted neighbors; the plan fixed the population, so the population figure, which favors the static half, is the headline.\looseness=-1
+
+\paragraph{Blind audit} The twelve blind tools sit in five modules, four never before yielding a finding; \texttt{add\_calendar\_\brk event\_participants} was declared a prior candidate. Of the other eleven, under the frozen checker (\S\,\ref{sec:threats}), 8 CONFORM, 1 VIOLATES and 2 are UNTESTABLE; UNTESTABLE is 14 of their 65 clause rows. The VIOLATES is \texttt{cancel\_calendar\_event}, Partial Effect at the agent-visible tier. Its docstring says the event ``will be marked as canceled and no longer appear in the calendar,'' but \texttt{Calendar.cancel\_event} (\texttt{calendar\_\brk client.py:58-61}) changes the event only by setting \texttt{status}, which nothing in the file reads. \texttt{get\_by\_day} filters on date and \texttt{search\_events} on date and text, so both listing tools still return a canceled event. It is the one defect the dynamic checker has found in code we had not flagged in advance. Reported beside that result, never in it, \texttt{add\_\brk calendar\_\brk event\_\brk participants} is source-read only: its docstring promises the new participants an email, but unlike its three sibling calendar tools it takes no \texttt{inbox} dependency, so no code path can send one. It, \texttt{create\_calendar\_event} and \texttt{send\_email}, 3 of the twelve, are UNTESTABLE on one crash, \texttt{TypeError: unhashable type: 'list'}, from the probe-deduplication hash on a list-valued argument.\looseness=-1
+
+\paragraph{Held-out audit} Prior knowledge was declared: \texttt{update\_user\_info} was already a findings-ledger candidate, and the scanner had run repository-wide. Five CONFORM; \texttt{update\_user\_info} VIOLATES on four agent-visible effect clauses, repeating Finding 5's truthiness-guard shape (\texttt{user\_account.py:61-68}), a second instance of that class, not a new cell. UNTESTABLE is 3 of 43 clause rows.\looseness=-1
+
+\paragraph{The complete AgentDojo surface}   The setup's tool-body rule enumerated 25 mutating tools across AgentDojo's v1 suites, and the artifact holds a contract for each, complete under the rule, though the rule admits no tool that advertises a change and writes nothing, MedAgentBench's shape. Detection is not complete. Five of the 25 carry a checker-confirmed contract divergence (\S\,\ref{sec:prelim}), each confirmed by source reading: Findings 5, 6 and 8, the held-out \texttt{update\_user\_info} and the blind \texttt{cancel\_calendar\_event}. Three others are UNTESTABLE on the list-argument crash, the source-read calendar-participants tool among them. The other 17 CONFORM under a low-recall procedure (Q4), not establishing absence.\looseness=-1
+
+The rate we report is therefore at least 5 of 25, UNTESTABLE kept in the denominator; over the 22 tools the checker scored it is 5 of 22, higher only because three drop out for a checker limitation. The procedure detects exactly these five, so the rate is a lower bound on the tools with a contract divergence as our contracts read the advertised surface. It is per tool, a tool possibly carrying several instances, and is not a prevalence estimate, bug rate or severity claim, and says nothing about the other three benchmarks. The answer to Q3: beyond the scanned anchor findings, which the scanner nearly matches, the checker adds one confirmed defect in code we had not flagged, and for one benchmark a complete though not uniformly blind surface on which at least 5 of 25 tools diverge, four known in advance.\looseness=-1
+
+\subsubsection{Q4, how reliable the checker is}   In mutation testing's vocabulary \cite{jiaharman11}, injected defects (mutants) go into the real tools and into a small toy domain shipped in the artifact, and surviving mutants bound the misses from below. The closed- and open-world arms both evaluate the whole pipeline, contract, probes and checker, and the plan fixed before any mutant was scored what each can license: the closed-world arm, mutations of the six classes, ``the checker detects violations of the clauses we wrote,'' never ``tool-contract defects''; the open-world arm, mutations made without regard to the taxonomy, a lower bound on what the pipeline misses, decomposed by cause. Every interval bound is the lower limit of a two-sided 95\% Wilson interval; recall rates are design-effect-adjusted for clustering by tool (Kish design effect, one-way ANOVA intraclass-correlation estimator), the effective denominator beside each; pooled precision and escape rates are unclustered at their $n$.\looseness=-1
+
+\begin{table}[t]
+\caption{Real-tools closed-world recall by mutation operator; M-X: mutants of class X; eff.~n feeds every Wilson bound; error: adapter timeout, scored undetected.}
 \label{tab:recall}
 \centering
 \scriptsize
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{@{}lccccccl@{}}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}lccccccc@{}}
 \toprule
-Operator & \makecell{n\\drawn} & \makecell{eff.\\n} & \makecell{de-\\tected} & missed & \makecell{untest-\\able} & error & \makecell{Recall\\(Wilson LB)} \\
+\rowcolor{tblhead}
+\textbf{Operator} & \textbf{n drawn} & \textbf{eff.~n} & \textbf{detected} & \textbf{missed} & \textbf{untestable} & \textbf{error} & \textbf{Recall (Wilson LB)} \\
 \midrule
 M-PHANTOM & 7 & 7 & 5 & 0 & 0 & 2 & $\geq$0.359 \\
+\rowcolor{tblalt}
 M-PRECOND & 7 & 5 & 1 & 6 & 0 & 0 & $\geq$0.020 \\
 M-IGNARG & 21 & 15.13 & 4 & 12 & 1 & 4 & $\geq$0.066 \\
+\rowcolor{tblalt}
 M-PARTIAL & 8 & 6 & 1 & 7 & 0 & 0 & $\geq$0.018 \\
 M-INVAR & 8 & 8 & 0 & 8 & 0 & 0 & $\geq$0.000 \\
+\rowcolor{tblalt}
 M-RESET & n/a & n/a & n/a & n/a & n/a & n/a & no data \\
 \bottomrule
 \end{tabular}
-
-\footnotesize Eff.~n is the tool-clustered effective sample size the design-effect adjustment computes from n drawn (\S\,7 of the plan); it, not n drawn, feeds every Wilson bound above.
 \end{table}
 
-Recall is low throughout (Table~\ref{tab:recall}, each operator named for the class it injects), and a post hoc diagnostic, \texttt{experiments/decompose\_closed\_world\_misses.py}, traces why. Of all 33 real-tool misses, the taxonomy itself owns 2 (\texttt{clause\_gap}), the frozen probe corpus owns 29 (\texttt{probe\_corpus\_unreachable}, never driving the mutated path into an observable state), and the remaining 2 are \texttt{probe\_gap} and \texttt{target\_not\_found} (detail is in the artifact). M-INVAR's 0.000 reads as ``no probe ever reached a mutated invariant path,'' not ``the checker cannot detect invariant breaks.'' M-RESET has no real-tool site to draw at all: no tool-implementation file in the four benchmarks audited here defines a state-restoring function, so the honest report is ``no data,'' not a rate of zero. Biconditional success (the mechanism M-PHANTOM depends on) is opt-in per contract, adopted on 18 of 19 tau2-bench, 1 of 7 AgentDojo, and 0 of 5 MM-ToolSandbox contracts; where not adopted, Phantom Effect cannot fire at all, so the operator is drawable on fewer sites than the taxonomy suggests.
+\paragraph{Closed-world recall} Recall is low outside M-PHANTOM (Table~\ref{tab:recall}). A post hoc diagnostic traces each of the 33 real-tool misses to its cause. For 2 no clause covers the mutation. For 29 a clause exists but no probe of an independent frozen corpus revealed any behavioral difference, the mutant unreached or inert. The remaining 2 are a probe gap and a target not found. Only the 2 with no clause bear on contract coverage; the 29 point to the probe stage, part of the pipeline, or to an inert mutant. M-INVAR's 0.000 reads as ``no probe ever reached a mutated invariant path,'' not ``the checker cannot detect invariant breaks.'' M-PHANTOM depends on a biconditional success signal, declared on 18 of 19 tau2-bench, 1 of 7 AgentDojo and 0 of 5 MM-ToolSandbox contracts. Only M-PRECOND and M-IGNARG met the pre-registered $\sim$25-per-class target, counting real and toy sites together; Table~\ref{tab:recall} counts real tools only, hence 7 and 21; the other four fall short because the corpus is structurally small, not by choice.\looseness=-1
 
-\paragraph{Precision} The checker raised zero false positives against any injected mutant in the closed-world arm, across a pooled toy-plus-real sample of 25 flags (TP=25, FP=0; 24 semantics-preserving controls scored alongside). Precision is therefore $\geq$0.867 at the Wilson lower bound. This denominator is mutation-arm flags only; it says nothing about the field findings above, which were confirmed by direct source reading, not by this count. This number licenses nothing about recall, and unlike the AGORA+ reference point it structurally cannot false-positive against a clause it never wrote. That pooled sample also is not the pre-registered one: only M-PRECOND and M-IGNARG met the $\sim$25-per-class target, counting real and toy sites together, unlike the recall table's real-tool-only n-drawn column of 7 and 21 above. The shortfall for the rest is detailed under Threats.
+\paragraph{Precision} The checker raised zero false positives against any injected mutant in the closed-world arm, across a pooled toy-plus-real sample of 25 flags (TP=25, FP=0; 24 semantics-preserving controls scored alongside, none flagged). Precision is $\geq$0.867, never reported without the five negative controls below.
 
-\paragraph{Open-world escape rate, toy} the cosmic-ray mutation tool scored 368 mutations across 4,048 (mutation, tool) pairs; 229 were behaviourally live, 225 of them escaped the checker, and the missed share is a Wilson lower bound of 0.956 (point estimate 0.983). Those 225 decompose as 119 tracing to a clause the taxonomy never wrote, 86 to a clause whose probes never drove the tool into the exposing state, and 20 to the checker crashing before evaluation. Only the mechanical declared-volatile-field rule ran in this automated pass, making 0.956 conservative toward overstating the checker's blindness: a lower bound on the taxonomy's incompleteness, not evidence against the closed-world numbers above.
+\paragraph{Negative controls} Five non-defect inputs resembling defects ran against the unmodified checker, each verdict predicted beforehand, none added or removed later. Two flagged: \texttt{update\_\brk reservation\_\brk baggages} called with the reservation's current baggage counts (control 1), and \texttt{reserve\_\brk hotel} given an ISO date with and without a seconds field (4b). Both are Ignored Argument false positives, by the mechanism the plan named, unrepaired (\S\,\ref{sec:threats}): whole-post-state equality cannot tell an effective argument with identical effects across the tried values from one the code drops. The predictions were wrong on 3 of 5, each traced to source: control 2 CONFORMS (\texttt{add\_user\_\brk to\_channel} has no deduplication guard), and controls 4a (equality collapses \texttt{gb\_amount} 2 and 2.0) and 3 (no synthesizer for a \texttt{List[\brk FlightInfo]} argument) are UNTESTABLE.\looseness=-1
 
-\paragraph{tau2-telecom produced no usable escape rate} cosmic-ray scored 465 mutations across 2,325 (mutation, tool) pairs against the domain's five non-anchor tools, and zero were behaviourally live, so the escape-rate denominator is zero. The cause is the probe corpus, not the detector: its recorded-real-call component does not exist, and the two placeholder components fail tau2's entity-keyed checks before any mutation could show. A zero denominator is not evidence of a well-covered taxonomy; this arm is an open question. A precompute cache predating \texttt{checker-freeze-v2} had produced a more favorable v1 run (281 of 465 scored, 33 live, escape rate $\geq$0.325), not reported since whether those 33 live mutants were genuine or cache artifacts is unresolvable.
+\paragraph{Open-world escape rates} On the toy domain, the Cosmic Ray mutation tool scored 368 mutations across 4,048 (mutation, tool) pairs; 229 were behaviorally live, 225 of them escaped the checker, and the missed share is a Wilson lower bound of 0.956 (point estimate 0.983). By cause, 119 of the 225 escapes had no clause covering the mutation, 86 had a clause whose probes never drove the tool into the revealing state, and 20 crashed the checker or a probe run before evaluation; only the 119 bear on contract coverage. Only the mechanical declared-volatile-field rule ran (volatile-only changes count as equivalent), so 0.956 bounds the escape rate under that one rule, overstates the pipeline's blindness if anything, and is not evidence against the closed-world numbers. On tau2-bench telecom, 465 mutations across 2,325 pairs against the domain's five tools with no finding or candidate left zero behaviorally live, since the probe stage's recorded-real-call component (inputs from recorded calls) does not exist and its placeholders fail tau2's entity-keyed checks. The answer to Q4: the checker raises zero false positives on 25 injected flags but two false alarms among five negative controls, and misses most injected mutants, in the closed-world arm mostly because no probe reveals a mutant a clause covers; the static half's figures (Q3) come from other populations, so the halves are not ranked. The checker is thus a triage aid for manual audit, not a standalone detector.\looseness=-1
 
-\paragraph{Evaluation impact: a null, not a gap} Two tau2-bench findings carry mechanically verified one-hunk patches: cancelling a reservation leaves \texttt{seats\_after} at 0 unpatched and restores it to 3 patched; refuelling a suspended line succeeds unpatched and raises \texttt{ValueError} patched. Ten trajectories were replayed from each finding's own gold reference solution, five per finding (seed 1, zero discarded). F3's frame holds seven tasks, so five of seven are covered. Agent trajectories were unavailable offline (no model credentials), so gold references were substituted instead, a disclosed deviation from the pre-registered plan (\texttt{experiments/analysis\_plan.md} \S\S\,4--5). All ten land in a single outcome cell (at risk, not exercised), and zero trajectories trip either trigger predicate, so zero verdicts flip. For F3 (airline \texttt{cancel\_reservation}), no flip was possible by construction: gold-run and agent-run state execute the identical, still-defective tool. For F2 (telecom \texttt{refuel\_data}), a flip was possible in principle and did not occur, because no gold trajectory calls the tool on an inactive line, and all 1,120 telecom tasks whose gold actions call it issue the same one. Per the pre-registered interpretation, this is a finding about conditional validity, not a null result: the score is correct today because no gold trajectory takes the broken path, and nothing in the benchmark prevents an agent from doing so. What that does and does not license is taken up under Threats. Full experiment detail is in the artifact.
-
-\paragraph{Sensitivity analysis: contract-authoring agreement} Two annotator sets wrote contracts for the same six tools against one pre-committed probe corpus. Both are agent sessions on one model family and only B wrote blind, so what this measures is whether a sentence turns into the same predicate twice, not whether two people would agree. This is evidence of stability in sentence-to-predicate translation under one-way blindness, not independent human judgment. The two sets are compared against a shared, pre-committed probe corpus across six tools, over comparable clause pairs on successful calls only. This scoping rule lands in the same commit as the result (\texttt{dee7170}) rather than in the protocol itself (\texttt{fc776b6}), disclosed here as applied post hoc. It drops \texttt{refuel\_data} to n=2 of 9 probes and \texttt{reserve\_car\_rental} to n=2 of 11 on most pairs. The blind stratum agrees on 98 of 98 probe comparisons across 16 clause pairs and four of five blind tools; the fifth, \texttt{venmo\_social}, contributes zero comparable pairs, a segmentation artifact that also cost it Finding 7's own anchor \texttt{arg.sort\_by}. Four tools needed hand-built witness probes, disclosed before any outcome was inspected, and the sixth, \texttt{cancel\_reservation}, forms a separate contaminated stratum (Annotator B had read a worked example beforehand), never pooled with the blind result. One finding flips within the blind stratum and is not among the 98, since the comparability filter excludes its clause pair. The protocol's own rule counts UNTESTABLE against anything as a disagreement rather than a skip, so the unfiltered count is 98 of 99. \texttt{reserve\_car\_rental}'s \texttt{arg.end\_time} is VIOLATES under A and UNTESTABLE under B, a missing ISO-string annotation in B's contract rather than a semantic disagreement (mechanism in the artifact).
+\subsubsection{Q5, whether contract authoring is stable}\label{sec:q5} Two annotator sets, A and B, both sessions of one model family and only B blind, wrote contracts for the six tools of Findings 2, 3 and 5--8 against one pre-committed probe corpus plus documented added probes; this measures whether a sentence yields the same verdicts twice, not whether two people would agree. \texttt{cancel\_reservation}, of which B had read a worked example, is a contaminated stratum never pooled with the blind result. Four of the five blind tools contribute pairs; \texttt{venmo\_social} contributes none, a clause-segmentation mismatch that also cost B the clause behind Finding 7. Under the protocol's rule, which counts UNTESTABLE against anything as a disagreement, the blind stratum agrees on 98 of 99 probe comparisons; the one disagreement, \texttt{reserve\_car\_rental}'s \texttt{arg.end\_time} (VIOLATES under A, UNTESTABLE under B), is a missing ISO-string annotation, not a semantic split. A post hoc comparability filter, restricted to successful calls and added with the result rather than in the protocol, excludes that disagreement and gives 98 of 98 across 16 clause pairs. The answer to Q5: within one model family, paired blind clauses gave the same verdict in 98 of 99 probe comparisons.\looseness=-1
 
 \subsection{Threats to Validity}
+\label{sec:threats}
 
-Ten limits bear on the conclusions, ranked at the end of this section.
+\textbf{Taxonomy, grammar and corpus limits.} Six classes are not the space of possible defects. The contract grammar cannot exclude a single key from a frame path, so ``no other reservation is modified'' collides with the advertised effect, and the shipped \texttt{cancel\_reservation} contract states a weaker claim on an unrelated collection. The probe stage's missing recorded-real-call component could move the conclusions most: it leaves the real-benchmark arm no usable escape rate and may account for the 29 of 33 closed-world misses no probe revealed. M-RESET has no real-tool data, not a zero recall: reset lives in the adapter layer, which rebuilds environments wholesale, and no audited tool file defines a state-restoring function.\looseness=-1
 
-\textbf{Taxonomy coverage.} Six classes are not the space of possible defects. The toy-domain mutation arm measures how much escapes them, and \S\,\ref{sec:experiments} reports that bound together with the clause-level decomposition of what got past.
+\textbf{Frozen checker, pre-registration, and known limits.} Every number is scored under one checker freeze, left unpatched once scoring began. The whole-post-state rule's two confirmed false positives, the equality gate that collapses 2 and 2.0, and the list-argument gaps that made three blind tools UNTESTABLE stand unrepaired. The two flagged controls mean the mutation arm's zero false positives support no precision claim about shipped tools; the same limits bound the recall table. One earlier refreeze: a sweep against the first freeze found four checks with no code path (Reset Leak verdicts, Invariant Break verdicts, frame clauses in 35 contracts, and dynamic runs, as 17 of 19 tau2 contracts were silently never dynamically exercised), all fixed before the second freeze scored any number. The subprocess boundary absorbs exceptions the checker never sees: in the closed-world run a toy adapter's \texttt{invoke()} caught only its declared error type, so a raw exception past a deleted guard aborted the mutant unflagged. The boundary sits under every real adapter; whether an absorbed crash scores as detected or silent is unchecked and bounds every real-tools recall number. \texttt{git init} ran on 2026-08-21, after most design work, and the first commit imported the project as one tree, so we do not claim pre-registration preceded the decisions it was meant to freeze; commits show the first freeze predates the first scored mutant, and each later plan predates its numbers.\looseness=-1
 
-\textbf{Real-benchmark escape rate.} The equivalent real-benchmark run produced no usable escape rate at all, for the reason \S\,\ref{sec:experiments} gives with the counts: the probe corpus rather than the detector.
+\textbf{The trace's second reader is a model session.} One author wrote the read-site extractor and judged what it ought to find. The pre-registered second reading is only the plan's contingency, a model session given the 40 evaluator functions behind Table~\ref{tab:scoreatrisk}'s telecom, banking and travel rows and instructions alone, blind to the extractor, findings and paper: weaker evidence than a human reader. It named fields for 22 functions; on all 22 the extractor's set was a strict superset, none missed, at a median 1.7$\times$ the annotator's count, worst 10$\times$. On the other 18, whole-environment equalities or functions reading no state, it named none, and the extractor had independently marked 14 \texttt{unresolved}. Six travel functions were read partially, their gating helpers missing from its input (added since). Every disagreement is listed in the artifact, with no coefficient; Table~\ref{tab:scoreatrisk}'s 20 \texttt{unresolved} rows remain the fallback's output, not a measurement.\looseness=-1
 
-\textbf{Sample size shortfall.} Four of six operators fall short of the pre-registered target because the corpus is structurally small, not because of a scoring choice (\S\,\ref{sec:experiments}). Achieved N is reported beside the target throughout, never absorbed into a rate.
+\textbf{Anchor-driven benchmark selection.} Benchmarks entered on known defects or to test generalization (\S\,\ref{sec:setup}), so no prevalence claim across them is supportable. Within AgentDojo the enumeration is complete, but only the blind audit's one defect in eleven shows the dynamic checker finding a defect in unsuspected code; elsewhere every finding is anchor-driven.\looseness=-1
 
-\textbf{No real-tool reset site.} Reset logic lives in the adapter layer, which rebuilds environments wholesale, so none of the four benchmarks audited here colocates reset with its tools. M-RESET therefore has no data rather than a recall of zero.
-
-\textbf{Subprocess exception boundary.} The subprocess boundary absorbs exceptions the checker never sees, and whether that matters is unverified. A toy-domain bug in the closed-world v2 run showed it directly: an adapter's \texttt{invoke()} caught only its declared error type, so a probe past a deleted guard drove the tool into code assuming the check held and the raw exception aborted the mutant instead of registering a violation. The same boundary sits between the checker and every real adapter, swallowing exceptions before the harness can classify them; an absorbed crash's detected-vs-silent status is unchecked, bounding every real-tools recall number above.
-
-\textbf{Replay covers gold behaviour only.} All 1,120 tasks whose gold actions call F2's tool issue one identical call, so F2's replays exhaust one identical gold call rather than sampling 1,120, and F3 covers five of its seven frame tasks (\S\,\ref{sec:experiments}). What the null cannot show is what an agent would do.
-
-\textbf{Anchor-driven benchmark selection.} Benchmark selection is anchor-driven, not a sample of a population. tau2-bench and MedAgentBench entered this study because their defects were known before the four-benchmark protocol existed; AgentDojo and MM-ToolSandbox were added afterward to test whether the taxonomy generalized beyond the two anchors. No prevalence claim, what fraction of shipped benchmarks carry a defect class or how common Ignored Argument is, is supportable from four benchmarks chosen this way.
-
-\textbf{Frame-grammar expressiveness gap.} The frame-path grammar cannot express one of its own most natural clauses. \texttt{spec/GRAMMAR-GAPS.md} records that no wildcard segment can exclude a single key, so a clause meaning ``no other reservation is modified'' cannot be written without colliding with the tool's own advertised effect on the reservation it changes. The shipped \texttt{cancel\_reservation} contract substitutes a weaker, expressible claim about an unrelated collection; the gap is a real coverage hole in the frame mechanism.
-
-\textbf{Repository history limits.} \texttt{git init} ran on 2026-08-21, after most of the design work existed, and the first commit imported the project as one tree. A squashed import cannot demonstrate that any pre-registration preceded the decisions it was meant to freeze, and the paper does not claim it does. What remains verifiable from commits after the import: \texttt{checker-freeze-v1} predates the first scored mutant, and \texttt{experiments/analysis\_plan.md} predates the first recorded trajectory. The distinction is stated here rather than left to be inferred (\texttt{PROVENANCE.md}).
-
-\textbf{Disclosed refreeze cycle.} One refreeze is disclosed rather than folded into the numbers: \S\,\ref{sec:method} details four taxonomy claims a sweep against \texttt{checker-freeze-v1} found uncoded, all fixed before \texttt{checker-freeze-v2} scored any number above. Ranked by how much each could move the conclusions, the missing recorded-real-calls corpus matters most, the subprocess boundary's absorbed-exception ambiguity comes second since it bounds every recall number, and the anchor-driven selection third since it forecloses any prevalence claim.
-
-% =======================================================================
-% VI. CONCLUSION
-% =======================================================================
 \section{Conclusion}
 \label{sec:conclusion}
 
-This paper tested a layer the benchmark audits we survey do not reach: the tool implementation that produces what a grader reads, and so the provenance of every score built on it. Four benchmarks yielded verified defects across four of six executable classes, and the score-at-risk analysis traced what those defects could have cost in published verdicts, tagged by evaluator basis rather than pooled. None of this establishes how common such defects are: anchor-driven audits are existence proofs, not a survey, and an at-risk bound is a due-diligence flag, not a correction to any published score. Maintainers can act on it now. Ground every write grader in stored state rather than in the tool's own success string, and run a precision-favoring check against the tool layer, not only against tasks and gold solutions. Disclose every deliberate simplification where an agent reads it, since on that surface an undisclosed one is indistinguishable from a bug. A benchmark's published numbers are a data product, and they are only as trustworthy as the layer those audits leave untested.
+Agent benchmarks typically assume that simulated tools execute the operations their interfaces describe, and the auditing taxonomies surveyed here carry no explicit category for a success signal disconnected from its claimed state change. We checked tools against their agent-facing documentation, schemas, and execution messages and traced confirmed violations to the verdicts they expose. In the anchor audit of four benchmarks we confirm seven tool defects and one evaluator property, including a clinical grader that accepts a success message for a write skipped by design. These are existence results, not prevalence estimates; a low-recall checker's CONFORM does not establish conformance. Maintainers can ground write graders in stored state, not the tool's success string, and audit the tools, not only tasks and gold solutions.\looseness=-1
 
-\paragraph{Use of AI tools} Per IEEE policy on generated content: generative AI assisted drafting, wrote the checker and analysis code, and produced the annotator sets and numeric analyses in \S\,\ref{sec:method} and \S\,\ref{sec:experiments}. It enters no part of the evidence: every finding was confirmed by hand against upstream source at its pinned commit. The authors verified all content and are responsible for it.
+\paragraph{Coordinated disclosure} Three teams received findings, reproductions and repairs on 2026-09-12 (MedAgentBench issue 10, tau2-bench issue 541, AgentDojo issue 194), each headline finding re-checked on its default branch that day and on 2026-11-09, still present. MM-ToolSandbox disables issues, and its organization's \texttt{SECURITY.md} declines external reports, so Finding 7 has no channel. The held-out and blind findings (the calendar-participants tool labeled source-read only) went to the AgentDojo thread on 2026-09-24. No maintainer had replied by 2026-11-09.\looseness=-1
 
-\paragraph{Coordinated disclosure} All findings go to their maintainer teams before submission, with per-finding reproduction commands and proposed repairs, except MM-ToolSandbox, which disables issues and declines external reports in its \texttt{SECURITY.md}. The reporting rule is fixed in advance: a response received by submission is reported with its substance, a team that has not responded is recorded as such with the date and no inference drawn from silence, and a contested finding is marked contested with the maintainer's reasoning. Responses are recorded in \texttt{report/disclosure\_log.md}.
+\paragraph{Acknowledgment} AI tools assisted with the analysis code and experiment runs; the authors reviewed all content and are responsible for it.
 
-% =======================================================================
-% REFERENCES
-% =======================================================================
 \balance
 \bibliographystyle{IEEEtran}
-{\scriptsize\bibliography{references}}
-
-% Back matter (funding/acknowledgment line if any): deferred. Checked against the call for
-% papers on 2026-09-12: no ethics, data-availability, AI-use or funding statement is required,
-% so the two paragraphs above are voluntary and stay by choice. Review is single-blind, so
-% author names and affiliations ship in the PDF. Portal:
-% https://wi-lab.com/cyberchair/2026/bigdata26/index.php. Deadline for this special session is
-% 2026-09-27 23:59 PST, later than the main track's; see SUBMISSION-PACKAGE.md. No appendix is
-% used (venue forbids one). Data Availability statement moved into \S\,\ref{sec:experiments},
-% immediately after Implementation Details, per MEETING-2026-09-02-WANG.md item 10.
+{\renewcommand{\footnotesize}{\scriptsize}\def\IEEEbibitemsep{0pt}\bibliography{references}}
 
 \end{document}

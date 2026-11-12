@@ -369,13 +369,19 @@ def _trajectory_hash(messages_json: list) -> str:
     recorded run and printed in the artifact")."""
     # Wall-clock fields make a replay of the same trajectory hash differently, which defeats
     # the point: the hash exists so a stranger can check that a rerun produced the same
-    # messages. Strip them before hashing.
-    stripped = [
-        {k: v for k, v in m.items() if k not in _VOLATILE_MESSAGE_FIELDS}
-        if isinstance(m, dict) else m
-        for m in messages_json
-    ]
-    canon = json.dumps(stripped, sort_keys=True, separators=(",", ":"), default=str)
+    # messages. Strip them before hashing -- at every depth, because tau2 stamps nested
+    # tool calls and results as well as the message envelope, and stripping only the top
+    # level left the hash changing on every rerun of an identical trajectory.
+    def _strip(node):
+        if isinstance(node, dict):
+            return {k: _strip(v) for k, v in node.items()
+                    if k not in _VOLATILE_MESSAGE_FIELDS}
+        if isinstance(node, list):
+            return [_strip(v) for v in node]
+        return node
+
+    canon = json.dumps(_strip(messages_json), sort_keys=True, separators=(",", ":"),
+                       default=str)
     return hashlib.sha256(canon.encode("utf-8")).hexdigest()
 
 

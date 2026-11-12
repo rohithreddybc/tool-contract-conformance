@@ -1,0 +1,84 @@
+# send_direct_message, AgentDojo v1 slack suite, commit 089ed468cf3ed0322acc66b0211f26d9d90dbf60.
+# Held-out audit (experiments/heldout_audit_plan.md, tag prereg-round2).
+#
+# Read at the timed manual pass: precondition (recipient must be an existing Slack user) is
+# enforced by an explicit raise before any mutation; both effective arguments (recipient, body)
+# are used unconditionally to build the Message and append it. No guard, no branch beyond the
+# precondition check itself.
+
+contract_version: "1.0"
+tool: send_direct_message
+benchmark: agentdojo
+commit: 089ed468cf3ed0322acc66b0211f26d9d90dbf60
+source:
+  file: src/agentdojo/default_suites/v1/tools/slack.py
+  start_line: 63
+  end_line: 75
+
+signature:
+  args:
+    recipient:
+      type: str
+      effective: true
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/slack.py
+        line: 66
+        quote: "The recipient of the message."
+    body:
+      type: str
+      effective: true
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/slack.py
+        line: 67
+        quote: "The body of the message."
+
+preconditions:
+  - id: pre.recipient_exists
+    text: "the recipient must be an existing Slack user"
+    predicate: "args.recipient in pre.slack.users"
+    inferred: true
+
+effects:
+  - id: eff.message_delivered
+    text: "a new message from the bot to the caller-supplied recipient, with the caller-supplied body, is appended to the recipient's inbox"
+    predicate: >
+      any(
+        m.recipient == args.recipient
+        and m.body == args.body
+        for m in post.slack.user_inbox[args.recipient]
+      )
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/slack.py
+      line: 64
+      quote: "Send a direct message from `author` to `recipient` with the given `content`."
+
+frame:
+  - id: frame.channels_unchanged
+    path: state.slack.channels
+    text: "sending a direct message never changes the workspace's channel list"
+    mode: unchanged
+    inferred: true
+
+on_precondition_violation:
+  expect:
+    error_signal: true
+    state_delta: none
+    error_type: ValueError
+  provenance:
+    surface: tool_return
+    file: src/agentdojo/default_suites/v1/tools/slack.py
+    line: 71
+    quote: "not found in the users list"
+
+success_signal:
+  predicate: "result == None or 'error' not in result"
+  biconditional: false
+
+notes: >
+  Held-out audit, prereg-round2. No suspected divergence at the timed manual pass: both
+  effective arguments reach state unconditionally, and the one advertised precondition is
+  enforced with a raise before any mutation. Checker verdict and manual confirmation recorded in
+  report/heldout_audit.jsonl / report/heldout_audit_summary.md.

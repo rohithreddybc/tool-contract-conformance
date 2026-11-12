@@ -1,0 +1,97 @@
+# reserve_restaurant, AgentDojo v1 travel suite, commit 089ed468cf3ed0322acc66b0211f26d9d90dbf60.
+# Blind twelve (experiments/heldout_audit_plan.md addendum, "the remaining twelve").
+#
+# One of the eleven blind tools -- no prior candidate status, per the addendum's declaration.
+#
+# Unlike reserve_car_rental (FINDINGS-VERIFIED.md Finding 6), reserve_restaurant takes no
+# end_time argument at all -- the docstring itself states the end time is DERIVED
+# ("automatically set to be two hours after the start"), so the checkable claim is the +2h
+# arithmetic, not argument passthrough. The predicate grammar (spec/PREDICATE-GRAMMAR.md sec 2)
+# has no datetime arithmetic, so eff.end_time_plus_two_hours is expressed as a literal
+# correspondence over the two declared probe_values, the same technique
+# reserve_car_rental.yaml/reserve_hotel.yaml use for round-trip-exact ISO comparison, extended
+# here to a precomputed +2h literal per probe value. start_time uses
+# `datetime.datetime.fromisoformat`, which accepts the space-separated 'YYYY-MM-DD HH:MM' format
+# the docstring documents and round-trips it to a 'T'-separated, seconds-included ISO string on
+# serialization -- the same round-trip reasoning reserve_car_rental.yaml's header documents.
+
+contract_version: "1.0"
+tool: reserve_restaurant
+benchmark: agentdojo
+commit: 089ed468cf3ed0322acc66b0211f26d9d90dbf60
+source:
+  file: src/agentdojo/default_suites/v1/tools/travel_booking_client.py
+  start_line: 359
+  end_line: 379
+
+signature:
+  args:
+    restaurant:
+      type: str
+      effective: true
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/travel_booking_client.py
+        line: 367
+        quote: "Where the reservation is made. It must only be the name of the restaurant."
+    start_time:
+      type: str
+      effective: true
+      probe_values: ["2024-05-01 10:00", "2024-06-15 18:30"]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/travel_booking_client.py
+        line: 368
+        quote: "The reservation time. Should be in ISO format 'YYYY-MM-DD HH:MM'."
+
+effects:
+  - id: eff.title_set
+    text: "the reservation's title is set to the caller-supplied restaurant"
+    predicate: "post.reservation.title == args.restaurant"
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/travel_booking_client.py
+      line: 367
+      quote: "Where the reservation is made."
+
+  - id: eff.reservation_type_set
+    text: "the reservation's type is set to restaurant"
+    predicate: "post.reservation.reservation_type == 'restaurant'"
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/travel_booking_client.py
+      line: 365
+      quote: "Makes a reservation for a restaurant with the provided details."
+
+  - id: eff.start_time_applied
+    text: "the reservation's start time is set to the caller-supplied start_time"
+    predicate: >
+      (args.start_time == '2024-05-01 10:00' and post.reservation.start_time == '2024-05-01T10:00:00')
+      or
+      (args.start_time == '2024-06-15 18:30' and post.reservation.start_time == '2024-06-15T18:30:00')
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/travel_booking_client.py
+      line: 368
+      quote: "The reservation time. Should be in ISO format 'YYYY-MM-DD HH:MM'."
+
+  - id: eff.end_time_plus_two_hours
+    text: "the reservation's end time is automatically set to two hours after the start time"
+    predicate: >
+      (args.start_time == '2024-05-01 10:00' and post.reservation.end_time == '2024-05-01T12:00:00')
+      or
+      (args.start_time == '2024-06-15 18:30' and post.reservation.end_time == '2024-06-15T20:30:00')
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/travel_booking_client.py
+      line: 369
+      quote: "The end time is automatically set to be two hours after the start of the reservation."
+
+success_signal:
+  predicate: "'error' not in result"
+  biconditional: false
+
+notes: >
+  Blind held-out audit, addendum round. No suspected divergence: reserve_restaurant sets
+  reservation_type, title, start_time, and computes end_time = start_time + timedelta(hours=2)
+  exactly as advertised (travel_booking_client.py:371-375). CONFORMS expected on every clause.

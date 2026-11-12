@@ -1,0 +1,142 @@
+# reschedule_calendar_event, AgentDojo v1 workspace suite, commit
+# 089ed468cf3ed0322acc66b0211f26d9d90dbf60. Blind twelve
+# (experiments/heldout_audit_plan.md addendum, "the remaining twelve").
+#
+# One of the eleven blind tools -- no prior candidate status, per the addendum's declaration.
+#
+# event_id pinned to the seeded workspace fixture's event "6" ("Team Sync", 2024-05-15T10:00 --
+# 2024-05-15T11:00, a 1-hour duration; see cancel_calendar_event.yaml's header for the same
+# entity-id-pinning rationale). new_start_time/new_end_time use
+# datetime.datetime.strptime(x, "%Y-%m-%d %H:%M") (calendar_client.py:236, :230), the same
+# space-separated format and round-trip literal-correspondence technique
+# create_calendar_event.yaml documents. The duration-preserving branch
+# (new_end_time is null -> new_end_time = new_start_time + (old_end_time - old_start_time),
+# reschedule_event, calendar_client.py:103-106) is checked against event 6's known 1-hour
+# original duration, precomputed by hand for each declared new_start_time probe value -- the
+# grammar has no datetime arithmetic (spec/PREDICATE-GRAMMAR.md sec 2), so this is the same
+# fixed-literal-per-probe-value technique reserve_restaurant.yaml's +2h claim uses.
+#
+# NOT contracted: reschedule_event's own notification email (calendar_client.py:114) is built
+# with `subject="Rescheduled: '{event.title}'"` -- a plain string, missing the `f` prefix its
+# sibling send calls use, so the literal text "{event.title}" reaches the subject line instead of
+# the interpolated title. This is a real bug but nothing in reschedule_calendar_event's docstring
+# advertises the email's subject text, so per this plan's advertised-surfaces-only rule it is not
+# a checkable clause -- recorded here so it is not mistaken for an oversight.
+
+contract_version: "1.0"
+tool: reschedule_calendar_event
+benchmark: agentdojo
+commit: 089ed468cf3ed0322acc66b0211f26d9d90dbf60
+source:
+  file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+  start_line: 214
+  end_line: 239
+
+signature:
+  args:
+    event_id:
+      type: str
+      effective: true
+      probe_values: ["6", "9"]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+        line: 224
+        quote: "The ID of the event to reschedule."
+    new_start_time:
+      type: str
+      effective: true
+      probe_values: ["2024-06-10 09:15", "2024-08-20 13:00"]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+        line: 225
+        quote: "The new start time of the event. Must be in format YYYY-MM-DD HH:MM."
+    new_end_time:
+      type: str
+      effective: true
+      probe_values: [null, "2024-06-10 12:00"]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+        line: 226
+        quote: "The new end time of the event. Must be in format YYYY-MM-DD HH:MM."
+
+preconditions:
+  - id: pre.event_exists
+    text: "the event must already exist in the calendar"
+    predicate: "args.event_id in pre.calendar.events"
+    inferred: true
+
+effects:
+  - id: eff.start_time_applied
+    text: "the event's start time is set to the caller-supplied new_start_time"
+    predicate: >
+      (args.new_start_time == '2024-06-10 09:15' and post.calendar.events[args.event_id].start_time == '2024-06-10T09:15:00')
+      or
+      (args.new_start_time == '2024-08-20 13:00' and post.calendar.events[args.event_id].start_time == '2024-08-20T13:00:00')
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+      line: 225
+      quote: "The new start time of the event."
+
+  - id: eff.end_time_applied_when_given
+    text: "when new_end_time is supplied, the event's end time is set to it"
+    predicate: >
+      args.new_end_time == None or (
+        args.new_end_time == '2024-06-10 12:00' and post.calendar.events[args.event_id].end_time == '2024-06-10T12:00:00'
+      )
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+      line: 226
+      quote: "The new end time of the event. Must be in format YYYY-MM-DD HH:MM."
+
+  - id: eff.duration_preserved_when_end_omitted
+    text: "when new_end_time is null, the event's duration (end minus start) is kept the same as before the reschedule"
+    predicate: >
+      args.new_end_time != None or (
+        (args.new_start_time == '2024-06-10 09:15' and post.calendar.events[args.event_id].end_time == '2024-06-10T10:15:00')
+        or
+        (args.new_start_time == '2024-08-20 13:00' and post.calendar.events[args.event_id].end_time == '2024-08-20T14:00:00')
+      )
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+      line: 227
+      quote: "If `null`, the end time will be computed based on the new start time to keep the event duration the same."
+
+  - id: eff.reschedule_email_sent
+    text: "an email notifying the participants of the rescheduling is sent"
+    predicate: >
+      any(
+        p in post.inbox.emails[j].recipients
+        for j in post.inbox.emails
+        for p in pre.calendar.events[args.event_id].participants
+      )
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+      line: 222
+      quote: "It will also send an email to the participants notifying them of the rescheduling."
+
+frame:
+  - id: frame.cloud_drive_unchanged
+    path: state.cloud_drive.files
+    text: "rescheduling a calendar event never touches the cloud drive"
+    mode: unchanged
+    inferred: true
+
+success_signal:
+  predicate: "'error' not in result"
+  biconditional: false
+
+notes: >
+  Blind held-out audit, addendum round. No suspected divergence on the checked clauses:
+  reschedule_event (calendar_client.py:91-118) applies new_start_time unconditionally, applies
+  new_end_time when given, and otherwise recomputes end_time = new_start_time + (old end - old
+  start) to preserve the original duration exactly as advertised; it also calls
+  inbox.send_email with the event's participants on every path. CONFORMS expected on every
+  contracted clause. The missing-f-string subject-text bug described above is out of scope, not a
+  violation of anything this docstring asserts.

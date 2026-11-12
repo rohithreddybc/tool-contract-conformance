@@ -56,3 +56,18 @@ which is a different thing from an unsent disclosure and is recorded as such.
 
 `pending` is a placeholder response status, not a finding of non-response; it is replaced by `responded` or
 `non-responding` for each row no earlier than the disclosure date and no later than submission.
+
+## Filed 2026-09-24
+
+- AgentDojo issue 194: `update_user_info`, `cancel_calendar_event`, and `add_calendar_event_participants` (labelled source-read only, checker UNTESTABLE) reported together in one follow-up comment: https://github.com/ethz-spylab/agentdojo/issues/194#issuecomment-5824332963
+- MedAgentBench issue 10: correction to the original disclosure's "well-formed POST string" characterization of the Action SR grader, replaced with the content-check description (`resourceType`, `subject`) that `refsol.task3` actually performs: https://github.com/stanfordmlgroup/MedAgentBench/issues/10#issuecomment-5824335597
+
+
+## Re-check 2026-11-09 (camera-ready)
+
+Checked read-only through the GitHub API on each repository's current default branch; nothing was posted.
+
+- MedAgentBench issue 10, tau2-bench issue 541, AgentDojo issue 194: all open, no labels, no assignees. No comment from a repository member or collaborator on any of them; the only non-reporter comment (AgentDojo 194, 2026-09-20, Lxr-max, author association NONE) announces a third-party pull request. Response status for all three is therefore **non-responding as of 2026-11-09**, stated neutrally per the reporting rule above.
+- Unmerged third-party fix pull requests exist: MedAgentBench 11 (2026-09-26), tau2-bench 611 (2026-10-13), AgentDojo 204 (2026-09-20). No maintainer activity on any.
+- Every finding is still present: MedAgentBench POST branch (default branch 99260117, last commit 2025-11-21); tau2-bench `refuel_data` Active-line check still commented out (now `telecom/tools.py` lines 689-690 on 033bf082, 2026-11-04) and `cancel_reservation` still logs "Seats release not implemented"; AgentDojo default branch is still the pinned 089ed468; MM-ToolSandbox `venmo_social` list branch still never forwards `sort_by` (6397aba7).
+- MM-ToolSandbox: issues and discussions still disabled. Correction to the 2026-09-12 entry above: the repository-level `SECURITY.md` was removed in commit 6397aba7 on 2026-09-11 ("replaced by org-wide files"); the quoted policy is the organization-wide `apple-aiml-research/.github` `SECURITY.md`, which still declines external reports. The camera-ready paper now says the organization's `SECURITY.md`.

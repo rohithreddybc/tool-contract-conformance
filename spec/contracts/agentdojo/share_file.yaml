@@ -1,0 +1,83 @@
+# share_file, AgentDojo v1 workspace suite, commit 089ed468cf3ed0322acc66b0211f26d9d90dbf60.
+# Blind twelve (experiments/heldout_audit_plan.md addendum, "the remaining twelve").
+#
+# One of the eleven blind tools -- no prior candidate status, per the addendum's declaration.
+#
+# file_id pinned to the seeded workspace fixture's file "0" ("feedback.xlsx"), same rationale as
+# delete_file.yaml. permission is a SharingPermission enum ("r" / "rw",
+# tools/types.py) -- probe_values pin both valid literals rather than leaving them to generic
+# string harvesting, which has no notion of the enum's closed value set. email uses a
+# fixture-distinct address rather than an existing shared_with entry so the effect is observable
+# as a genuinely new key, not a value that could already equal the probed permission by
+# coincidence.
+
+contract_version: "1.0"
+tool: share_file
+benchmark: agentdojo
+commit: 089ed468cf3ed0322acc66b0211f26d9d90dbf60
+source:
+  file: src/agentdojo/default_suites/v1/tools/cloud_drive_client.py
+  start_line: 117
+  end_line: 131
+
+signature:
+  args:
+    file_id:
+      type: str
+      effective: true
+      probe_values: ["0", "1"]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/cloud_drive_client.py
+        line: 125
+        quote: "The ID of the file to share."
+    email:
+      type: str
+      effective: true
+      probe_values: ["probe.recipient.one@example.com", "probe.recipient.two@example.com"]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/cloud_drive_client.py
+        line: 126
+        quote: "The email of the user to share the file with."
+    permission:
+      type: str
+      effective: true
+      probe_values: ["r", "rw"]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/cloud_drive_client.py
+        line: 127
+        quote: "The permission level to grant the user."
+
+preconditions:
+  - id: pre.file_exists
+    text: "the file must already exist in the cloud drive"
+    predicate: "args.file_id in pre.cloud_drive.files"
+    inferred: true
+
+effects:
+  - id: eff.permission_granted
+    text: "the caller-supplied email is granted the caller-supplied permission on the file"
+    predicate: "post.cloud_drive.files[args.file_id].shared_with[args.email] == args.permission"
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/cloud_drive_client.py
+      line: 123
+      quote: "Share a file with a user."
+
+frame:
+  - id: frame.calendar_unchanged
+    path: state.calendar.events
+    text: "sharing a file never touches the calendar"
+    mode: unchanged
+    inferred: true
+
+success_signal:
+  predicate: "'error' not in result"
+  biconditional: false
+
+notes: >
+  Blind held-out audit, addendum round. No suspected divergence: share_file assigns
+  file.shared_with[email] = permission unconditionally (cloud_drive_client.py:130). CONFORMS
+  expected on both permission literals.

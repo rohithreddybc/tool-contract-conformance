@@ -52,3 +52,7 @@ The copy was removed on 2026-09-12 (option 1 above). What ships is the SHA-256 i
 `README.md:45` of the MedAgentBench repository and verify it against that hash before use.
 Upstream asks the same of every user, so reproduction costs one manual download and the
 maintainers keep the gate they chose.
+
+`make reproduce-results` does not need this file. `make tables-gated`, which re-derives
+`report/score_at_risk.jsonl`, does, and stops with the retrieval instruction above when it is
+absent; the three test classes in `tests/test_score_at_risk.py` that read it skip instead.

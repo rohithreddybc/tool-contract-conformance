@@ -38,3 +38,22 @@ paper/paper20-overleaf.zip
 paper/main-for-overleaf-preview.pdf
 paper/latex/main-review.pdf
 paper/latex/main-submission.pdf
+.claude/settings.local.json
+
+ABSTRACT-GOAL.md
+paper/abstract-camera-ready.md
+paper/abstract-camera-ready-v2.md
+INTRO-GOAL.md
+CAMERA-READY-GOAL.md
+CAMERA-READY-AUDIT.md
+CAMERA-READY-FINAL-GOAL.md
+CAMERA-READY-FINAL-AUDIT.md
+
+# Co-author messages, review audits and goal specs. Never published.
+ZICHONG-*.md
+WANG-*
+GOAL*.md
+VENUE-AND-COAUTHOR-STYLE.md
+ASTRA-*
+REVISION-PLAN-*.md
+report/astra-*

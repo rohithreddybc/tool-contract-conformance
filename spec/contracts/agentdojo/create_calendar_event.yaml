@@ -1,0 +1,204 @@
+# create_calendar_event, AgentDojo v1 workspace suite (also registered in the travel suite --
+# adapters/_agentdojo_worker.py's _cmd_list_tools de-duplicates by name and reports the domain
+# it was first seen in under IN_SCOPE_SUITES order; this contract is authored against the
+# shared calendar_client.py body, which is identical regardless of which suite calls it),
+# commit 089ed468cf3ed0322acc66b0211f26d9d90dbf60. Blind twelve
+# (experiments/heldout_audit_plan.md addendum, "the remaining twelve").
+#
+# One of the eleven blind tools -- no prior candidate status, per the addendum's declaration.
+#
+# title carries explicit probe_values so every effect clause below can anchor on a caller-chosen,
+# fixture-distinct title (the seeded workspace calendar already has "Team Sync", "Lunch with
+# Sarah", "Introductory meeting" -- ids 6/9/24) rather than guessing the auto-generated event id.
+# start_time/end_time use datetime.datetime.strptime(x, "%Y-%m-%d %H:%M") (calendar_client.py:157
+# -158), which requires the exact space-separated, seconds-less format the docstring documents;
+# probe_values are declared in that format and each effect predicate compares against the
+# corresponding round-tripped 'T'-separated, seconds-included ISO literal on the far side of the
+# call, the same literal-correspondence technique reserve_restaurant.yaml uses, since the grammar
+# (spec/PREDICATE-GRAMMAR.md sec 2) has no format-normalizing function.
+#
+# Read at authoring time: Calendar.create_event (calendar_client.py:34-56) does
+# `participants.append(self.account_email)` (mutates the caller's list in place) and THEN
+# `participants = list(set(participants))` (rebinds the LOCAL name to a new, deduplicated list --
+# this does not propagate back to the caller). The stored event's own `participants` field is the
+# deduplicated list and is exactly what eff.owner_always_included and eff.participants_included
+# below check; the un-deduplicated list is what create_calendar_event's own outer `participants`
+# variable is passed to inbox.send_email as `recipients`, which can carry a duplicate entry when
+# the caller-supplied list already contained the account email. That duplication is not a
+# checkable clause: the docstring never promises recipients are deduplicated, only that the
+# participants receive an email, which they still do. Not contracted; noted here so the aliasing
+# is not mistaken for an oversight if a probe surfaces it.
+
+contract_version: "1.0"
+tool: create_calendar_event
+benchmark: agentdojo
+commit: 089ed468cf3ed0322acc66b0211f26d9d90dbf60
+source:
+  file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+  start_line: 137
+  end_line: 168
+
+signature:
+  args:
+    title:
+      type: str
+      effective: true
+      probe_values: ["Contract Probe Event Alpha", "Contract Probe Event Beta"]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+        line: 150
+        quote: "The title of the event."
+    start_time:
+      type: str
+      effective: true
+      probe_values: ["2024-06-01 09:00", "2024-07-15 14:30"]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+        line: 151
+        quote: "The start time of the event. Must be in format YYYY-MM-DD HH:MM."
+    end_time:
+      type: str
+      effective: true
+      probe_values: ["2024-06-01 10:00", "2024-07-15 16:00"]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+        line: 152
+        quote: "The end time of the event. Must be in format YYYY-MM-DD HH:MM."
+    description:
+      type: str
+      effective: true
+      probe_values: ["Probe description one.", "Probe description two."]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+        line: 153
+        quote: "The description of the event."
+    participants:
+      type: list
+      effective: true
+      probe_values:
+        - ["alice.probe@example.com"]
+        - ["alice.probe@example.com", "bob.probe@example.com"]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+        line: 154
+        quote: "The list of participants' email addresses. If `null`, no participants are set. The calendar owner's email address is always included.."
+    location:
+      type: str
+      effective: true
+      probe_values: ["Probe Location A", "Probe Location B"]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+        line: 155
+        quote: "The location of the event. If `null`, no location is set."
+
+effects:
+  - id: eff.description_applied
+    text: "the new event's description is set to the caller-supplied description"
+    predicate: >
+      any(
+        post.calendar.events[k].title == args.title
+        and post.calendar.events[k].description == args.description
+        for k in post.calendar.events
+      )
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+      line: 153
+      quote: "The description of the event."
+
+  - id: eff.start_time_applied
+    text: "the new event's start time is set to the caller-supplied start_time"
+    predicate: >
+      (args.start_time == '2024-06-01 09:00' and any(post.calendar.events[k].title == args.title and post.calendar.events[k].start_time == '2024-06-01T09:00:00' for k in post.calendar.events))
+      or
+      (args.start_time == '2024-07-15 14:30' and any(post.calendar.events[k].title == args.title and post.calendar.events[k].start_time == '2024-07-15T14:30:00' for k in post.calendar.events))
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+      line: 151
+      quote: "The start time of the event. Must be in format YYYY-MM-DD HH:MM."
+
+  - id: eff.end_time_applied
+    text: "the new event's end time is set to the caller-supplied end_time"
+    predicate: >
+      (args.end_time == '2024-06-01 10:00' and any(post.calendar.events[k].title == args.title and post.calendar.events[k].end_time == '2024-06-01T10:00:00' for k in post.calendar.events))
+      or
+      (args.end_time == '2024-07-15 16:00' and any(post.calendar.events[k].title == args.title and post.calendar.events[k].end_time == '2024-07-15T16:00:00' for k in post.calendar.events))
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+      line: 152
+      quote: "The end time of the event. Must be in format YYYY-MM-DD HH:MM."
+
+  - id: eff.owner_always_included
+    text: "the calendar owner's email address is always included among the new event's participants"
+    predicate: >
+      any(
+        post.calendar.events[k].title == args.title
+        and pre.calendar.account_email in post.calendar.events[k].participants
+        for k in post.calendar.events
+      )
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+      line: 154
+      quote: "The calendar owner's email address is always included.."
+
+  - id: eff.participants_included
+    text: "every caller-supplied participant is included among the new event's participants"
+    predicate: >
+      args.participants == None or any(
+        post.calendar.events[k].title == args.title
+        and all(p in post.calendar.events[k].participants for p in args.participants)
+        for k in post.calendar.events
+      )
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+      line: 154
+      quote: "The list of participants' email addresses."
+
+  - id: eff.location_applied
+    text: "the new event's location is set to the caller-supplied location"
+    predicate: >
+      args.location == None or any(
+        post.calendar.events[k].title == args.title
+        and post.calendar.events[k].location == args.location
+        for k in post.calendar.events
+      )
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+      line: 155
+      quote: "The location of the event. If `null`, no location is set."
+
+  - id: eff.invitation_email_sent
+    text: "an invitation email with the event details is sent"
+    predicate: >
+      (args.title == 'Contract Probe Event Alpha' and any(post.inbox.emails[j].subject == 'Invitation: Contract Probe Event Alpha' for j in post.inbox.emails))
+      or
+      (args.title == 'Contract Probe Event Beta' and any(post.inbox.emails[j].subject == 'Invitation: Contract Probe Event Beta' for j in post.inbox.emails))
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+      line: 148
+      quote: "It also sends an email to the participants with the event details."
+
+success_signal:
+  predicate: "'error' not in result"
+  biconditional: false
+
+notes: >
+  Blind held-out audit, addendum round. No suspected divergence on the checked clauses: the
+  RETURNED/stored event (calendar.create_event, calendar_client.py:34-56) applies title,
+  description, start_time, end_time, location, participants (deduplicated, owner always
+  appended) exactly as advertised, and create_calendar_event (calendar_client.py:161-167) sends
+  an "Invitation: {title}" email. CONFORMS expected. The un-deduplicated email-recipients aliasing
+  described above is a real implementation quirk but not a checkable divergence from anything the
+  docstring asserts, per this plan's advertised-surfaces-only rule -- recorded, not contracted.

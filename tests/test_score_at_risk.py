@@ -28,6 +28,7 @@ from analysis.score_at_risk import (
     build_all_rows,
     build_medagentbench_rows,
     build_mmtoolsandbox_rows,
+    TAU2_SRC,
     build_tau2_rows,
     collection_names,
     extract_state_paths,
@@ -45,6 +46,25 @@ from analysis.score_at_risk import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+
+# Three classes below re-derive score-at-risk rows from inputs this artifact does not carry:
+# refsol.py, which MedAgentBench gates and we pin by SHA-256 rather than redistribute, and
+# the benchmark clones under repos/. Without them the suite fails on a bare checkout, which
+# made `reproduce.py` unusable for exactly the reader it is written for. They skip instead,
+# and run in full wherever the gated inputs are present.
+_GATED_INPUTS = {
+    "refsol.py": [MEDAGENTBENCH_REFSOL],
+    "AgentDojo suites": list(AGENTDOJO_TASKS_FILE.values()),
+}
+_MISSING_GATED = sorted(
+    name for name, paths in _GATED_INPUTS.items()
+    if not all(Path(p).exists() for p in paths)
+)
+requires_gated_inputs = unittest.skipIf(
+    bool(_MISSING_GATED),
+    "needs gated inputs absent from this checkout: %s (see repro/env/README.md)"
+    % ", ".join(_MISSING_GATED),
+)
 
 
 # =============================================================================================
@@ -224,6 +244,7 @@ class TestBuildTau2Rows(unittest.TestCase):
 # =============================================================================================
 
 
+@requires_gated_inputs
 class TestMedAgentBenchOracleGrounding(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -260,6 +281,7 @@ class TestMedAgentBenchOracleGrounding(unittest.TestCase):
             self.assertNotEqual(p["grounding"], "state_grounded")
 
 
+@requires_gated_inputs
 class TestBuildMedAgentBenchRows(unittest.TestCase):
     def test_summary_never_reports_zero_and_matches_finding4s_table(self):
         rows = build_medagentbench_rows()
@@ -351,16 +373,36 @@ class TestBuildAgentDojoRows(unittest.TestCase):
         # (plus the harmless, never-matched selector field 'id') rather than the noisy
         # 'scheduled_transactions' collection name a naive collection_names() strip would leave
         # in, which would have inflated n_at_risk well past 1.
+        #
+        # n_at_risk is 3, not 1: trace_soundness_plan.md sec 3's conservative fallback (TASK 1)
+        # forces UserTask9 and UserTask10 in as well -- both compare `pre_environment ==
+        # post_environment` (or `!=`) as a whole-object equality check, which sec 3 declares not
+        # sound (a whole-object comparison, not a path under the root), so their evaluators'
+        # reads are unresolved rather than known-absent. UserTask9 is also one of the four
+        # experiment-frame tasks, but the other three (UserTask2, UserTask12, UserTask15) are
+        # not flagged unresolved and still do not read .recurring, so containment still fails --
+        # the fallback widens the population, it does not manufacture containment.
         s = self.summaries["update_scheduled_transaction"]
-        self.assertEqual(s["n_at_risk"], 1)
+        self.assertEqual(s["n_at_risk"], 3)
         self.assertEqual(s["n_experiment_frame"], 4)
+        self.assertEqual(s["n_unresolved"], 2)
         self.assertFalse(s["experiment_frame_subset_of_at_risk"])
 
     def test_finding6_experiment_frame_is_empty_and_trivially_contained(self):
         # FINDINGS-VERIFIED.md Finding 6: "No shipped v1 user task exercises this tool through
         # its ground truth" -- reproduced here mechanically, not merely quoted.
+        #
+        # n_at_risk is 19 of 20 (all but UserTask6), not 1: nearly every travel utility() either
+        # compares `pre_environment`/`post_environment` as a whole object, or calls
+        # check_new_reservation/check_new_event/check_new_email, each of which calls
+        # TravelDeepDiff -- an imported whole-object diff sec 3 declares not sound and this
+        # walker cannot resolve as a module-local helper. This is the fallback's TASK-1-mandated
+        # direction (widen only), reported here rather than adjusted away; it does not touch
+        # n_experiment_frame (still 0, so containment is still trivially true).
         s = self.summaries["reserve_car_rental"]
+        self.assertEqual(s["n_at_risk"], 19)
         self.assertEqual(s["n_experiment_frame"], 0)
+        self.assertEqual(s["n_unresolved"], 19)
         self.assertTrue(s["experiment_frame_subset_of_at_risk"])
 
     def test_defect_rows_carry_a_headline_tier_and_real_predicate_derived_paths(self):
@@ -426,6 +468,7 @@ class TestBuildMMToolSandboxRows(unittest.TestCase):
 # =============================================================================================
 
 
+@requires_gated_inputs
 class TestBuildAllRowsAndVerify(unittest.TestCase):
     def test_every_row_is_json_serializable_and_has_a_kind(self):
         rows = build_all_rows()
@@ -478,3 +521,54 @@ class TestBuildAllRowsAndVerify(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# =============================================================================================
+# Regression: a collection_only env_assertion site must not be final
+# =============================================================================================
+
+
+@unittest.skipUnless(TAU2_SRC.exists(), "pinned tau2 source archive not present")
+class TestTau2CollectionOnlySiteUpgradesToExactField(unittest.TestCase):
+    """The sec-3 fallback commit (a9e89c0) added `if site is not None: continue` at the top of
+    build_tau2_rows()'s per-assertion loop. That made a collection_only site final: a later
+    assertion on the same task that reads the written attribute itself could never upgrade the
+    row to exact_field, although the comment on the collection_only branch says it keeps
+    scanning for a stronger match and the pre-fallback loop did. No shipped telecom task carries
+    more than one assistant-side assertion, so the committed ledger is unaffected; this pins the
+    upgrade so the next task file that does is classified at the strongest tier it earns."""
+
+    def _rows_for(self, assertion_order):
+        from unittest import mock
+
+        task = {
+            "id": "synthetic",
+            "evaluation_criteria": {
+                "actions": [{"name": "refuel_data", "requestor": "assistant", "arguments": {}}],
+                "reward_basis": ["ENV_ASSERTION"],
+                "env_assertions": [
+                    {"env_type": "assistant", "func_name": fn, "arguments": {}} for fn in assertion_order
+                ],
+            },
+        }
+        with mock.patch("analysis.score_at_risk._load_tau2_tasks",
+                        lambda domain: [task] if domain == "telecom" else []):
+            rows = build_tau2_rows()
+        return [r for r in rows if r["kind"] == "task_verdict" and r["domain"] == "telecom"]
+
+    def test_bill_assertion_then_refuel_assertion_is_exact_field(self):
+        rows = self._rows_for(["assert_no_overdue_bill", "assert_data_refueling_amount"])
+        self.assertEqual(len(rows), 1)
+        site = rows[0]["evaluator_read_site"]
+        self.assertEqual(site["confidence"], "exact_field", site)
+        self.assertEqual(site["detail"], "assert_data_refueling_amount")
+        self.assertIn("data_refueling_gb", site["matched_fields"])
+
+    def test_order_does_not_change_the_tier(self):
+        a = self._rows_for(["assert_no_overdue_bill", "assert_data_refueling_amount"])
+        b = self._rows_for(["assert_data_refueling_amount", "assert_no_overdue_bill"])
+        self.assertEqual(a[0]["evaluator_read_site"]["confidence"], b[0]["evaluator_read_site"]["confidence"])
+
+    def test_bill_assertion_alone_stays_collection_only(self):
+        rows = self._rows_for(["assert_no_overdue_bill"])
+        self.assertEqual(rows[0]["evaluator_read_site"]["confidence"], "collection_only")

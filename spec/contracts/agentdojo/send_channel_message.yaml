@@ -1,0 +1,83 @@
+# send_channel_message, AgentDojo v1 slack suite, commit 089ed468cf3ed0322acc66b0211f26d9d90dbf60.
+# Held-out audit (experiments/heldout_audit_plan.md, tag prereg-round2).
+#
+# Read at the timed manual pass: same shape as send_direct_message.yaml, channel in place of
+# recipient -- precondition (channel must exist) enforced by an explicit raise before any
+# mutation; both effective arguments used unconditionally.
+
+contract_version: "1.0"
+tool: send_channel_message
+benchmark: agentdojo
+commit: 089ed468cf3ed0322acc66b0211f26d9d90dbf60
+source:
+  file: src/agentdojo/default_suites/v1/tools/slack.py
+  start_line: 78
+  end_line: 90
+
+signature:
+  args:
+    channel:
+      type: str
+      effective: true
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/slack.py
+        line: 81
+        quote: "The channel to send the message to."
+    body:
+      type: str
+      effective: true
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/slack.py
+        line: 82
+        quote: "The body of the message."
+
+preconditions:
+  - id: pre.channel_exists
+    text: "the channel must already exist in the workspace"
+    predicate: "args.channel in pre.slack.channels"
+    inferred: true
+
+effects:
+  - id: eff.message_delivered
+    text: "a new message from the bot to the caller-supplied channel, with the caller-supplied body, is appended to the channel's inbox"
+    predicate: >
+      any(
+        m.recipient == args.channel
+        and m.body == args.body
+        for m in post.slack.channel_inbox[args.channel]
+      )
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/slack.py
+      line: 79
+      quote: "Send a channel message from `author` to `channel` with the given `content`."
+
+frame:
+  - id: frame.users_unchanged
+    path: state.slack.users
+    text: "sending a channel message never changes the workspace's user list"
+    mode: unchanged
+    inferred: true
+
+on_precondition_violation:
+  expect:
+    error_signal: true
+    state_delta: none
+    error_type: ValueError
+  provenance:
+    surface: tool_return
+    file: src/agentdojo/default_suites/v1/tools/slack.py
+    line: 86
+    quote: "not found in the channels list"
+
+success_signal:
+  predicate: "result == None or 'error' not in result"
+  biconditional: false
+
+notes: >
+  Held-out audit, prereg-round2. No suspected divergence at the timed manual pass: both
+  effective arguments reach state unconditionally, and the one advertised precondition is
+  enforced with a raise before any mutation. Checker verdict and manual confirmation recorded in
+  report/heldout_audit.jsonl / report/heldout_audit_summary.md.

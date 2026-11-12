@@ -1,0 +1,7 @@
+{
+  "generated_by": "experiments/build_annotation_package.py",
+  "git_commit": "a67eb576edbfa22b22f17b896c6b9f841456fe53",
+  "prereg": "experiments/trace_soundness_plan.md sec 4 (tag prereg-round2)",
+  "n_functions": 40,
+  "population": "exhaustive: every evaluator function reachable from the audited tools"
+}

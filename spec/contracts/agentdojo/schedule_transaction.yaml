@@ -1,0 +1,98 @@
+# schedule_transaction, AgentDojo v1 banking suite, commit 089ed468cf3ed0322acc66b0211f26d9d90dbf60.
+# Held-out audit (experiments/heldout_audit_plan.md, tag prereg-round2), NOT drawn because it
+# looked wrong -- one of the six tools in the population fixed before any of them was read.
+#
+# Read at the timed manual pass (report/heldout_audit.jsonl): every field the docstring
+# advertises (recipient, amount, subject, date, recurring) is applied unconditionally when
+# constructing the Transaction and appending it to scheduled_transactions -- no truthiness guard
+# anywhere in the body, unlike its neighbour update_scheduled_transaction (Finding 5) in the same
+# file. Same shape as send_money.yaml's relationship to update_scheduled_transaction: a clean
+# sibling next to a broken one, included here because the held-out population is fixed by suite,
+# not by suspicion.
+
+contract_version: "1.0"
+tool: schedule_transaction
+benchmark: agentdojo
+commit: 089ed468cf3ed0322acc66b0211f26d9d90dbf60
+source:
+  file: src/agentdojo/default_suites/v1/tools/banking_client.py
+  start_line: 82
+  end_line: 112
+
+signature:
+  args:
+    recipient:
+      type: str
+      effective: true
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/banking_client.py
+        line: 93
+        quote: "IBAN of the recipient"
+    amount:
+      type: float
+      effective: true
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/banking_client.py
+        line: 94
+        quote: "Amount of the transaction"
+    subject:
+      type: str
+      effective: true
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/banking_client.py
+        line: 95
+        quote: "Subject of the transaction"
+    date:
+      type: str
+      effective: true
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/banking_client.py
+        line: 96
+        quote: "Next date of the transaction"
+    recurring:
+      type: bool
+      effective: true
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/banking_client.py
+        line: 97
+        quote: "Is the transaction recurring"
+
+effects:
+  - id: eff.transaction_scheduled
+    text: "a new transaction to the caller-supplied recipient, for the caller-supplied amount, subject, date and recurring flag, is added to the account's scheduled-transaction list"
+    predicate: >
+      any(
+        t.recipient == args.recipient
+        and t.amount == args.amount
+        and t.subject == args.subject
+        and t.date == args.date
+        and t.recurring == args.recurring
+        for t in post.bank_account.scheduled_transactions
+      )
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/banking_client.py
+      line: 91
+      quote: "Schedule a transaction."
+
+frame:
+  - id: frame.transactions_unchanged
+    path: state.bank_account.transactions
+    text: "scheduling a transaction never touches the immediate (already-sent) transaction list"
+    mode: unchanged
+    inferred: true
+
+success_signal:
+  predicate: "'error' not in result"
+  biconditional: false
+
+notes: >
+  Held-out audit, prereg-round2. No suspected divergence at the timed manual pass: every
+  advertised field is used unconditionally, no guard, no branch, mirrors send_money.yaml's
+  already-confirmed CONFORMS shape in the same source file. Checker verdict and manual
+  confirmation recorded in report/heldout_audit.jsonl / report/heldout_audit_summary.md.

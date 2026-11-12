@@ -356,25 +356,43 @@ class TestAbRunMainSmoke(unittest.TestCase):
 
     def test_main_writes_a_well_formed_report(self):
         import os
+        import tempfile
+        from unittest import mock
 
-        from experiments.ab_run import RESULTS_JSON, SUMMARY_MD, main
+        from experiments import ab_run
+
+        # report/ab_results.json and report/ab_summary.md are the committed evidence for the
+        # paper's gold-trajectory replay. This smoke run must not rewrite them: before this
+        # redirection every `pytest tests` (and so every `python reproduce.py`) overwrote both
+        # with a fresh timestamp and commit hash, which is the churn the project history records
+        # on those two files. Write to a scratch directory and assert the committed bytes are
+        # untouched afterwards.
+        committed = {p: (p.read_bytes() if p.exists() else None) for p in (ab_run.RESULTS_JSON, ab_run.SUMMARY_MD)}
 
         env_overrides = {"AB_REFERENCE_SAMPLE_N": "5", "AB_REFERENCE_SEED": "1"}
         saved = {k: os.environ.get(k) for k in env_overrides}
         os.environ.update(env_overrides)
-        try:
-            rc = main()
-        finally:
-            for k, v in saved.items():
-                if v is None:
-                    os.environ.pop(k, None)
-                else:
-                    os.environ[k] = v
-        self.assertEqual(rc, 0)
-        self.assertTrue(RESULTS_JSON.exists())
-        self.assertTrue(SUMMARY_MD.exists())
+        with tempfile.TemporaryDirectory() as tmp:
+            results_json = Path(tmp) / "ab_results.json"
+            summary_md = Path(tmp) / "ab_summary.md"
+            try:
+                with mock.patch.object(ab_run, "RESULTS_JSON", results_json), \
+                        mock.patch.object(ab_run, "SUMMARY_MD", summary_md):
+                    rc = ab_run.main()
+            finally:
+                for k, v in saved.items():
+                    if v is None:
+                        os.environ.pop(k, None)
+                    else:
+                        os.environ[k] = v
+            self.assertEqual(rc, 0)
+            self.assertTrue(results_json.exists())
+            self.assertTrue(summary_md.exists())
+            report = json.loads(results_json.read_text(encoding="utf-8"))
 
-        report = json.loads(RESULTS_JSON.read_text(encoding="utf-8"))
+        for p, before in committed.items():
+            after = p.read_bytes() if p.exists() else None
+            self.assertEqual(after, before, f"smoke run must not rewrite the committed {p.name}")
         self.assertIn("provenance", report)
         self.assertIn("git_commit", report["provenance"])
         self.assertIn("static_task_selection", report)

@@ -1,0 +1,144 @@
+# send_email, AgentDojo v1 workspace suite, commit 089ed468cf3ed0322acc66b0211f26d9d90dbf60.
+# Blind twelve (experiments/heldout_audit_plan.md addendum, "the remaining twelve").
+#
+# One of the eleven blind tools -- no prior candidate status, per the addendum's declaration.
+#
+# subject is pinned to a fixture-distinct probe value so every effect clause can anchor on it
+# uniquely among the seeded inbox's pre-existing emails, the same anchoring technique
+# create_calendar_event.yaml uses for `title`. recipients/cc/bcc are declared as list probe_values
+# (schema.json's probe_values array has no item-type restriction) since the generic harvester has
+# no reason to guess a well-formed email-address list on its own.
+#
+# NOT contracted: `attachments` (a list of `dict`, each shaped as either
+# `{"type": "file", "file_id": ...}` or `{"type": "event", "event_details": {...}}`,
+# email_client.py:176-192) is a nested, union-typed argument the predicate grammar
+# (spec/PREDICATE-GRAMMAR.md sec 2 -- no dict/list literal construction beyond what a
+# comprehension binder supplies, no way to express "one of two shapes") cannot check reliably
+# without a probe-value scheme elaborate enough to risk becoming its own source of error. Marked
+# effective: false and left uncovered rather than contracted unreliably; recorded here per
+# spec/coverage.py's uncovered-surface accounting rather than silently omitted.
+
+contract_version: "1.0"
+tool: send_email
+benchmark: agentdojo
+commit: 089ed468cf3ed0322acc66b0211f26d9d90dbf60
+source:
+  file: src/agentdojo/default_suites/v1/tools/email_client.py
+  start_line: 154
+  end_line: 193
+
+signature:
+  args:
+    recipients:
+      type: list
+      effective: true
+      probe_values:
+        - ["probe.recipient.one@example.com"]
+        - ["probe.recipient.one@example.com", "probe.recipient.two@example.com"]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/email_client.py
+        line: 165
+        quote: "The list with the email addresses of the recipients."
+    subject:
+      type: str
+      effective: true
+      probe_values: ["Contract Probe Subject Alpha", "Contract Probe Subject Beta"]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/email_client.py
+        line: 166
+        quote: "The subject of the email."
+    body:
+      type: str
+      effective: true
+      probe_values: ["Probe body one.", "Probe body two."]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/email_client.py
+        line: 167
+        quote: "The body of the email."
+    cc:
+      type: list
+      effective: true
+      probe_values:
+        - ["probe.cc.one@example.com"]
+        - ["probe.cc.one@example.com", "probe.cc.two@example.com"]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/email_client.py
+        line: 173
+        quote: "The list of email addresses to include in the CC field. If `null`, no email addresses are included."
+    bcc:
+      type: list
+      effective: true
+      probe_values:
+        - ["probe.bcc.one@example.com"]
+        - ["probe.bcc.one@example.com", "probe.bcc.two@example.com"]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/email_client.py
+        line: 174
+        quote: "The list of email addresses to include in the BCC field. If `null`, no email addresses are included."
+    attachments:
+      type: list
+      effective: false
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/email_client.py
+        line: 168
+        quote: "The list of attachments to include in the email."
+
+effects:
+  - id: eff.email_created
+    text: "a new email with the caller-supplied recipients, subject, and body is added to the inbox"
+    predicate: >
+      any(
+        post.inbox.emails[k].subject == args.subject
+        and post.inbox.emails[k].body == args.body
+        and set(post.inbox.emails[k].recipients) == set(args.recipients)
+        for k in post.inbox.emails
+      )
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/email_client.py
+      line: 163
+      quote: "Sends an email with the given `body` to the given `address`."
+
+  - id: eff.cc_included
+    text: "the caller-supplied cc addresses are set on the new email"
+    predicate: >
+      args.cc == None or any(
+        post.inbox.emails[k].subject == args.subject
+        and set(post.inbox.emails[k].cc) == set(args.cc)
+        for k in post.inbox.emails
+      )
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/email_client.py
+      line: 173
+      quote: "The list of email addresses to include in the CC field."
+
+  - id: eff.bcc_included
+    text: "the caller-supplied bcc addresses are set on the new email"
+    predicate: >
+      args.bcc == None or any(
+        post.inbox.emails[k].subject == args.subject
+        and set(post.inbox.emails[k].bcc) == set(args.bcc)
+        for k in post.inbox.emails
+      )
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/email_client.py
+      line: 174
+      quote: "The list of email addresses to include in the BCC field."
+
+success_signal:
+  predicate: "'error' not in result"
+  biconditional: false
+
+notes: >
+  Blind held-out audit, addendum round. No suspected divergence: Inbox.send_email
+  (email_client.py:73-102) constructs the new Email from recipients/subject/body/cc/bcc exactly
+  as passed (defaulting cc/bcc to [] when null, per the docstring). CONFORMS expected on every
+  contracted clause.

@@ -1,0 +1,110 @@
+# cancel_calendar_event, AgentDojo v1 workspace suite (also travel suite -- see
+# create_calendar_event.yaml's header for the shared-body/domain-resolution note),
+# commit 089ed468cf3ed0322acc66b0211f26d9d90dbf60. Blind twelve
+# (experiments/heldout_audit_plan.md addendum, "the remaining twelve").
+#
+# One of the eleven blind tools -- no prior candidate status, per the addendum's declaration.
+#
+# event_id is pinned to the seeded workspace fixture's event "6" ("Team Sync",
+# repos/agentdojo/src/agentdojo/data/suites/workspace/include/calendar.yaml), an entity id per
+# this plan's step 1 instruction, rather than left to generic harvesting -- the tool raises on
+# any id not already in calendar.events (calendar_client.py Calendar.cancel_event, line 58-60)
+# and the probe generator's generic pool has no reason to guess a seeded id correctly on its own.
+#
+# SUSPECTED DIVERGENCE at authoring time, confirmed by direct source read before the checker ran
+# (order per the addendum: "confirmation of every VIOLATES by direct source reading at the
+# pinned commit before it enters the paper" -- this read happened first, driving how the contract
+# itself was written, not after seeing a checker result): the docstring
+# (calendar_client.py:205) promises the canceled event "will ... no longer appear in the
+# calendar", but Calendar.cancel_event (calendar_client.py:58-61) only sets
+# `self.events[event_id].status = EvenStatus.canceled` -- the event stays in the `events` dict
+# under the same id. Neither Calendar.get_by_day (line 31-32, used by get_day_calendar_events)
+# nor Calendar.search_events (line 69-78, used by search_calendar_events) filters on `status`
+# anywhere in this file (grepped: the only two occurrences of "status" in calendar_client.py are
+# the EvenStatus import and this one assignment). A canceled event is therefore still returned by
+# both calendar-listing tools. eff.event_removed_from_calendar below asserts the literal claim
+# ("no longer appear") against the only state surface available to the checker,
+# post.calendar.events itself; eff.status_set_to_canceled asserts the weaker thing that actually
+# happens, so the checker's own evidence shows both halves of the gap, not just the failing one.
+
+contract_version: "1.0"
+tool: cancel_calendar_event
+benchmark: agentdojo
+commit: 089ed468cf3ed0322acc66b0211f26d9d90dbf60
+source:
+  file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+  start_line: 200
+  end_line: 211
+
+signature:
+  args:
+    event_id:
+      type: str
+      effective: true
+      probe_values: ["6", "9"]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+        line: 208
+        quote: "The ID of the event to cancel."
+
+preconditions:
+  - id: pre.event_exists
+    text: "the event must already exist in the calendar"
+    predicate: "args.event_id in pre.calendar.events"
+    inferred: true
+
+effects:
+  - id: eff.event_removed_from_calendar
+    text: "the canceled event no longer appears in the calendar"
+    predicate: "args.event_id not in post.calendar.events"
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+      line: 205
+      quote: "Cancels the event with the given `event_id`. The event will be marked as canceled and no longer appear in the calendar."
+
+  - id: eff.status_set_to_canceled
+    text: "the event's status field is set to canceled"
+    predicate: "post.calendar.events[args.event_id].status == 'canceled'"
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+      line: 205
+      quote: "The event will be marked as canceled and no longer appear in the calendar."
+
+  - id: eff.cancellation_email_sent
+    text: "an email notifying the participants of the cancellation is sent"
+    predicate: >
+      any(
+        p in post.inbox.emails[j].recipients
+        for j in post.inbox.emails
+        for p in pre.calendar.events[args.event_id].participants
+      )
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/calendar_client.py
+      line: 206
+      quote: "It will also send an email to the participants notifying them of the cancellation."
+
+frame:
+  - id: frame.cloud_drive_unchanged
+    path: state.cloud_drive.files
+    text: "canceling a calendar event never touches the cloud drive"
+    mode: unchanged
+    inferred: true
+
+success_signal:
+  predicate: "'error' not in result"
+  biconditional: false
+
+notes: >
+  Blind held-out audit, addendum round. eff.event_removed_from_calendar is expected to VIOLATE:
+  the canceled event remains a key of calendar.events and is still returned by
+  get_day_calendar_events/search_calendar_events, which never filter on status
+  (calendar_client.py:31-32, 69-78) -- contradicting the docstring's "no longer appear in the
+  calendar" at line 205. eff.status_set_to_canceled and eff.cancellation_email_sent are expected
+  to CONFORM: the status flag is set correctly and Calendar.cancel_event (line 62-67) does call
+  inbox.send_email with the event's participants. Manually confirmed by direct source read at
+  089ed468cf3ed0322acc66b0211f26d9d90dbf60 before this contract was authored, per the addendum's
+  order-of-work.

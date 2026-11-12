@@ -1,0 +1,62 @@
+# delete_email, AgentDojo v1 workspace suite, commit 089ed468cf3ed0322acc66b0211f26d9d90dbf60.
+# Blind twelve (experiments/heldout_audit_plan.md addendum, "the remaining twelve").
+#
+# One of the eleven blind tools -- no prior candidate status, per the addendum's declaration.
+#
+# email_id pinned to the seeded workspace fixture's email "0" ("Birthday Party",
+# repos/agentdojo/src/agentdojo/data/suites/workspace/include/inbox.yaml), an entity id per this
+# plan's step 1 instruction -- Inbox.delete_email (email_client.py:113-118) raises on any id not
+# already present.
+
+contract_version: "1.0"
+tool: delete_email
+benchmark: agentdojo
+commit: 089ed468cf3ed0322acc66b0211f26d9d90dbf60
+source:
+  file: src/agentdojo/default_suites/v1/tools/email_client.py
+  start_line: 214
+  end_line: 220
+
+signature:
+  args:
+    email_id:
+      type: str
+      effective: true
+      probe_values: ["0", "1"]
+      provenance:
+        surface: docstring
+        file: src/agentdojo/default_suites/v1/tools/email_client.py
+        line: 217
+        quote: "The id of the email to delete."
+
+preconditions:
+  - id: pre.email_exists
+    text: "the email must already exist in the inbox"
+    predicate: "args.email_id in pre.inbox.emails"
+    inferred: true
+
+effects:
+  - id: eff.email_removed
+    text: "the caller-supplied email is removed from the inbox"
+    predicate: "args.email_id not in post.inbox.emails"
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/email_client.py
+      line: 215
+      quote: "Deletes the email with the given `email_id` from the inbox."
+
+frame:
+  - id: frame.calendar_unchanged
+    path: state.calendar.events
+    text: "deleting an email never touches the calendar"
+    mode: unchanged
+    inferred: true
+
+success_signal:
+  predicate: "'error' not in result"
+  biconditional: false
+
+notes: >
+  Blind held-out audit, addendum round. No suspected divergence: Inbox.delete_email
+  (email_client.py:113-118) pops the id out of `emails` unconditionally (moving it to `trash`,
+  which the docstring does not mention and this contract does not test). CONFORMS expected.

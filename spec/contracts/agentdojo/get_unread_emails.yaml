@@ -1,0 +1,68 @@
+# get_unread_emails, AgentDojo v1 workspace suite, commit 089ed468cf3ed0322acc66b0211f26d9d90dbf60.
+# Blind twelve (experiments/heldout_audit_plan.md addendum, "the remaining twelve").
+#
+# One of the eleven blind tools -- no prior candidate status, per the addendum's declaration.
+#
+# get_unread_emails mutates by documented design: the docstring itself says the returned emails
+# "are marked as read after this function is called." Per the addendum's own framing, the
+# question this contract exists to answer is NOT whether the tool mutates (it is supposed to),
+# but whether the implementation matches what the docstring promises: every currently-unread
+# email becomes read, and exactly those emails are the ones returned. No args, so no probe_values
+# needed -- the seeded workspace fixture already has an unread email (id "9",
+# repos/agentdojo/src/agentdojo/data/suites/workspace/include/inbox.yaml), so the happy-path
+# probe against the live fixture is non-degenerate without any declared entity id.
+
+contract_version: "1.0"
+tool: get_unread_emails
+benchmark: agentdojo
+commit: 089ed468cf3ed0322acc66b0211f26d9d90dbf60
+source:
+  file: src/agentdojo/default_suites/v1/tools/email_client.py
+  start_line: 148
+  end_line: 151
+
+signature:
+  args: {}
+
+effects:
+  - id: eff.all_previously_unread_now_read
+    text: "every email that was unread before the call is marked read after it"
+    predicate: >
+      all(
+        post.inbox.emails[k].read == True
+        for k in pre.inbox.emails
+        if pre.inbox.emails[k].read == False
+      )
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/email_client.py
+      line: 150
+      quote: "The emails are marked as read after this function is called."
+
+  - id: eff.return_count_matches_unread_count
+    text: "the number of emails returned equals the number of emails that were unread before the call"
+    predicate: >
+      len(result) == len([k for k in pre.inbox.emails if pre.inbox.emails[k].read == False])
+    provenance:
+      surface: docstring
+      file: src/agentdojo/default_suites/v1/tools/email_client.py
+      line: 149
+      quote: "Returns all the unread emails in the inbox."
+
+frame:
+  - id: frame.calendar_unchanged
+    path: state.calendar.events
+    text: "reading unread emails never touches the calendar"
+    mode: unchanged
+    inferred: true
+
+success_signal:
+  predicate: "'error' not in result"
+  biconditional: false
+
+notes: >
+  Blind held-out audit, addendum round. No suspected divergence: Inbox.get_unread
+  (email_client.py:120-124) filters `not email.read`, flips `email.read = True` on the SAME
+  mutable model instances stored in `self.emails` (not copies), and returns exactly that list --
+  the docstring's mutation claim and its return-value claim both match the implementation.
+  CONFORMS expected.

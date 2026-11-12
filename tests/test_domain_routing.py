@@ -132,7 +132,18 @@ class TestAgentDojoDomainRoutingCoversEveryShippedContract(unittest.TestCase):
             pairs = list(_iter_contracts_by_live_domain("agentdojo", adapter))
         finally:
             adapter.close()
-        self.assertEqual(len(pairs), 7, f"expected all 7 shipped agentdojo contracts to be yielded, got {len(pairs)}")
+        # 7 contracted at checker-freeze-v2, plus the 6 held-out tools of
+        # experiments/heldout_audit_plan.md sec 2, plus the 12 of its dated addendum (both
+        # 2026-09-16). This is the same pinned set experiments/static_baseline.py scores;
+        # change both together, never one.
+        from experiments.static_baseline import PINNED_POPULATION
+
+        expected = sorted(PINNED_POPULATION["agentdojo"])
+        self.assertEqual(len(expected), 25)
+        self.assertEqual(
+            sorted(c.tool for c, _ in pairs), expected,
+            f"expected the 25 pinned agentdojo contracts to be yielded, got {len(pairs)}",
+        )
         unrouted = [c.tool for c, domain in pairs if domain is None]
         self.assertEqual(unrouted, [], f"these agentdojo contracts failed to route to a live domain: {unrouted}")
 

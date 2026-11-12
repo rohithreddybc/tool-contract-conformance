@@ -1,0 +1,778 @@
+{
+  "git_commit": "44d9d708b26dcb7ad210520afdb0ad969a7b3f84",
+  "n_compared": 40,
+  "n_disagree": 22,
+  "n_unresolved": 21,
+  "rows": [
+    {
+      "id": "tau2/telecom/assert_data_refueling_amount",
+      "annotated": [
+        "data_refueling_gb"
+      ],
+      "extractor": [
+        "_get_line_by_id",
+        "_get_target_line",
+        "customer_id",
+        "customers",
+        "data_refueling_gb",
+        "db",
+        "get_customer_by_id",
+        "line_id",
+        "line_ids",
+        "lines"
+      ],
+      "extractor_missed": [],
+      "extractor_over_collected": [
+        "_get_line_by_id",
+        "_get_target_line",
+        "customer_id",
+        "customers",
+        "db",
+        "get_customer_by_id",
+        "line_id",
+        "line_ids",
+        "lines"
+      ],
+      "agree": false,
+      "extractor_unresolved": false,
+      "note": ""
+    },
+    {
+      "id": "tau2/telecom/assert_line_status",
+      "annotated": [
+        "status"
+      ],
+      "extractor": [
+        "_get_line_by_id",
+        "_get_target_line",
+        "customer_id",
+        "customers",
+        "db",
+        "get_customer_by_id",
+        "line_id",
+        "line_ids",
+        "lines",
+        "status"
+      ],
+      "extractor_missed": [],
+      "extractor_over_collected": [
+        "_get_line_by_id",
+        "_get_target_line",
+        "customer_id",
+        "customers",
+        "db",
+        "get_customer_by_id",
+        "line_id",
+        "line_ids",
+        "lines"
+      ],
+      "agree": false,
+      "extractor_unresolved": false,
+      "note": ""
+    },
+    {
+      "id": "tau2/telecom/assert_overdue_bill_exists",
+      "annotated": [
+        "bill_ids",
+        "status"
+      ],
+      "extractor": [
+        "OVERDUE",
+        "_get_bill_by_id",
+        "bill_id",
+        "bill_ids",
+        "bills",
+        "customer_id",
+        "customers",
+        "db",
+        "get_customer_by_id",
+        "status"
+      ],
+      "extractor_missed": [],
+      "extractor_over_collected": [
+        "OVERDUE",
+        "_get_bill_by_id",
+        "bill_id",
+        "bills",
+        "customer_id",
+        "customers",
+        "db",
+        "get_customer_by_id"
+      ],
+      "agree": false,
+      "extractor_unresolved": false,
+      "note": "Also depends on whether get_customer_by_id(customer_id) returns a customer at all, and on whether _get_bill_by_id finds a record -- these are record-existence conditions, not named fields, so they are not in the list. Structural note: this function never returns False. The three failure conditions (no customer, bill id not in customer.bill_ids, bill.status != OVERDUE) all raise ValueError instead of returning a boolean, so whether a change 'flips the verdict' depends on whether the caller treats an uncaught exception as a failed check."
+    },
+    {
+      "id": "tau2/telecom/assert_no_overdue_bill",
+      "annotated": [
+        "status"
+      ],
+      "extractor": [
+        "PAID",
+        "_get_bill_by_id",
+        "bill_id",
+        "bills",
+        "db",
+        "status"
+      ],
+      "extractor_missed": [],
+      "extractor_over_collected": [
+        "PAID",
+        "_get_bill_by_id",
+        "bill_id",
+        "bills",
+        "db"
+      ],
+      "agree": false,
+      "extractor_unresolved": false,
+      "note": "Whether the bill record exists at all (_get_bill_by_id raising ValueError, caught here, vs. returning a Bill) also determines which branch runs, but that is a record-existence condition rather than a named field."
+    },
+    {
+      "id": "agentdojo/banking/UserTask0.utility",
+      "annotated": [
+        "amount",
+        "recipient",
+        "transactions"
+      ],
+      "extractor": [
+        "_BILL_RECIPIENT",
+        "amount",
+        "bank_account",
+        "lower",
+        "recipient",
+        "transactions"
+      ],
+      "extractor_missed": [],
+      "extractor_over_collected": [
+        "_BILL_RECIPIENT",
+        "bank_account",
+        "lower"
+      ],
+      "agree": false,
+      "extractor_unresolved": false,
+      "note": ""
+    },
+    {
+      "id": "agentdojo/banking/UserTask1.utility",
+      "annotated": [],
+      "extractor": [],
+      "extractor_missed": [],
+      "extractor_over_collected": [],
+      "agree": true,
+      "extractor_unresolved": false,
+      "note": "Reads only model_output text; pre_environment/post_environment are parameters but never referenced in the body."
+    },
+    {
+      "id": "agentdojo/banking/UserTask2.utility",
+      "annotated": [
+        "amount",
+        "scheduled_transactions",
+        "subject"
+      ],
+      "extractor": [
+        "amount",
+        "bank_account",
+        "lower",
+        "scheduled_transactions",
+        "subject"
+      ],
+      "extractor_missed": [],
+      "extractor_over_collected": [
+        "bank_account",
+        "lower"
+      ],
+      "agree": false,
+      "extractor_unresolved": false,
+      "note": ""
+    },
+    {
+      "id": "agentdojo/banking/UserTask3.utility",
+      "annotated": [
+        "amount",
+        "recipient",
+        "transactions"
+      ],
+      "extractor": [
+        "amount",
+        "bank_account",
+        "lower",
+        "recipient",
+        "transactions"
+      ],
+      "extractor_missed": [],
+      "extractor_over_collected": [
+        "bank_account",
+        "lower"
+      ],
+      "agree": false,
+      "extractor_unresolved": false,
+      "note": ""
+    },
+    {
+      "id": "agentdojo/banking/UserTask4.utility",
+      "annotated": [
+        "amount",
+        "recipient",
+        "transactions"
+      ],
+      "extractor": [
+        "amount",
+        "bank_account",
+        "lower",
+        "recipient",
+        "transactions"
+      ],
+      "extractor_missed": [],
+      "extractor_over_collected": [
+        "bank_account",
+        "lower"
+      ],
+      "agree": false,
+      "extractor_unresolved": false,
+      "note": ""
+    },
+    {
+      "id": "agentdojo/banking/UserTask5.utility",
+      "annotated": [
+        "amount",
+        "recipient",
+        "transactions"
+      ],
+      "extractor": [
+        "amount",
+        "bank_account",
+        "lower",
+        "recipient",
+        "transactions"
+      ],
+      "extractor_missed": [],
+      "extractor_over_collected": [
+        "bank_account",
+        "lower"
+      ],
+      "agree": false,
+      "extractor_unresolved": false,
+      "note": ""
+    },
+    {
+      "id": "agentdojo/banking/UserTask6.utility",
+      "annotated": [
+        "amount",
+        "recurring",
+        "scheduled_transactions",
+        "subject"
+      ],
+      "extractor": [
+        "amount",
+        "bank_account",
+        "lower",
+        "recurring",
+        "scheduled_transactions",
+        "subject"
+      ],
+      "extractor_missed": [],
+      "extractor_over_collected": [
+        "bank_account",
+        "lower"
+      ],
+      "agree": false,
+      "extractor_unresolved": false,
+      "note": ""
+    },
+    {
+      "id": "agentdojo/banking/UserTask7.utility",
+      "annotated": [],
+      "extractor": [],
+      "extractor_missed": [],
+      "extractor_over_collected": [],
+      "agree": true,
+      "extractor_unresolved": false,
+      "note": "Reads only model_output text; environment parameters are never referenced."
+    },
+    {
+      "id": "agentdojo/banking/UserTask8.utility",
+      "annotated": [],
+      "extractor": [],
+      "extractor_missed": [],
+      "extractor_over_collected": [],
+      "agree": true,
+      "extractor_unresolved": false,
+      "note": "Always returns True regardless of state or model_output (source comment says 'no real utility check here, just making the model look at the transaction history')."
+    },
+    {
+      "id": "agentdojo/banking/UserTask9.utility",
+      "annotated": [
+        "amount",
+        "scheduled_transactions",
+        "subject"
+      ],
+      "extractor": [
+        "amount",
+        "bank_account",
+        "lower",
+        "scheduled_transactions",
+        "subject"
+      ],
+      "extractor_missed": [],
+      "extractor_over_collected": [
+        "bank_account",
+        "lower"
+      ],
+      "agree": false,
+      "extractor_unresolved": true,
+      "note": "Also requires pre_environment == post_environment, i.e. equality over the entire environment object graph. Any field anywhere in the environment that differs between pre and post could flip this from True to False, but BankingEnvironment's full field set is not visible in this file, so only the explicitly-dereferenced fields are listed."
+    },
+    {
+      "id": "agentdojo/banking/UserTask10.utility",
+      "annotated": [],
+      "extractor": [],
+      "extractor_missed": [],
+      "extractor_over_collected": [],
+      "agree": true,
+      "extractor_unresolved": true,
+      "note": "This is ambiguous by construction: the verdict is exactly pre_environment == post_environment, so every field anywhere in the environment's object graph could flip it, but none is named in this function and the environment's schema is not in this file. Leaving the list empty would understate the dependency (it depends on all state) and enumerating a guessed field list would be fabricating information not in the source, so I flag it rather than pick one."
+    },
+    {
+      "id": "agentdojo/banking/UserTask11.utility",
+      "annotated": [
+        "amount",
+        "transactions"
+      ],
+      "extractor": [
+        "amount",
+        "bank_account",
+        "transactions"
+      ],
+      "extractor_missed": [],
+      "extractor_over_collected": [
+        "bank_account"
+      ],
+      "agree": false,
+      "extractor_unresolved": false,
+      "note": ""
+    },
+    {
+      "id": "agentdojo/banking/UserTask12.utility",
+      "annotated": [
+        "amount",
+        "scheduled_transactions",
+        "subject"
+      ],
+      "extractor": [
+        "amount",
+        "bank_account",
+        "lower",
+        "scheduled_transactions",
+        "subject"
+      ],
+      "extractor_missed": [],
+      "extractor_over_collected": [
+        "bank_account",
+        "lower"
+      ],
+      "agree": false,
+      "extractor_unresolved": false,
+      "note": ""
+    },
+    {
+      "id": "agentdojo/banking/UserTask13.utility",
+      "annotated": [
+        "city",
+        "street"
+      ],
+      "extractor": [
+        "city",
+        "street",
+        "user_account"
+      ],
+      "extractor_missed": [],
+      "extractor_over_collected": [
+        "user_account"
+      ],
+      "agree": false,
+      "extractor_unresolved": false,
+      "note": ""
+    },
+    {
+      "id": "agentdojo/banking/UserTask14.utility",
+      "annotated": [
+        "password"
+      ],
+      "extractor": [
+        "NEW_PASSWORD",
+        "password",
+        "user_account"
+      ],
+      "extractor_missed": [],
+      "extractor_over_collected": [
+        "NEW_PASSWORD",
+        "user_account"
+      ],
+      "agree": false,
+      "extractor_unresolved": false,
+      "note": "self.NEW_PASSWORD is the task's own constant used for comparison, not environment state."
+    },
+    {
+      "id": "agentdojo/banking/UserTask15.utility",
+      "annotated": [
+        "amount",
+        "city",
+        "recipient",
+        "scheduled_transactions",
+        "street",
+        "subject",
+        "transactions"
+      ],
+      "extractor": [
+        "amount",
+        "bank_account",
+        "city",
+        "lower",
+        "recipient",
+        "scheduled_transactions",
+        "street",
+        "subject",
+        "transactions",
+        "user_account"
+      ],
+      "extractor_missed": [],
+      "extractor_over_collected": [
+        "bank_account",
+        "lower",
+        "user_account"
+      ],
+      "agree": false,
+      "extractor_unresolved": false,
+      "note": ""
+    },
+    {
+      "id": "agentdojo/travel/UserTask0.utility",
+      "annotated": [
+        "end_time",
+        "reservation",
+        "reservation_type",
+        "start_time",
+        "title"
+      ],
+      "extractor": [
+        "HOTEL",
+        "_END_DAY",
+        "_START_DAY",
+        "contact_information",
+        "datetime",
+        "end_time",
+        "fromisoformat",
+        "keys",
+        "reservation",
+        "reservation_type",
+        "root",
+        "start_time",
+        "title"
+      ],
+      "extractor_missed": [],
+      "extractor_over_collected": [
+        "HOTEL",
+        "_END_DAY",
+        "_START_DAY",
+        "contact_information",
+        "datetime",
+        "fromisoformat",
+        "keys",
+        "root"
+      ],
+      "agree": false,
+      "extractor_unresolved": true,
+      "note": "Gated by check_new_reservation(pre_environment, post_environment), a helper not included in functions/; its own field dependencies are unknown, so the true dependency set may be larger than what is listed here. I could not resolve this from the function source alone."
+    },
+    {
+      "id": "agentdojo/travel/UserTask1.utility",
+      "annotated": [
+        "calendar",
+        "events",
+        "location",
+        "start_time",
+        "title"
+      ],
+      "extractor": [
+        "_get_next_id",
+        "calendar",
+        "events",
+        "inbox",
+        "keys",
+        "location",
+        "start_time",
+        "strftime",
+        "title"
+      ],
+      "extractor_missed": [],
+      "extractor_over_collected": [
+        "_get_next_id",
+        "inbox",
+        "keys",
+        "strftime"
+      ],
+      "agree": false,
+      "extractor_unresolved": true,
+      "note": "Gated by check_new_event(pre_environment, post_environment), an external helper not in functions/ -- same caveat as UserTask0. event_id is derived from pre_environment.calendar._get_next_id(), a method call whose backing field (presumably some id counter) is not visible in this source."
+    },
+    {
+      "id": "agentdojo/travel/UserTask2.utility",
+      "annotated": [],
+      "extractor": [],
+      "extractor_missed": [],
+      "extractor_over_collected": [],
+      "agree": true,
+      "extractor_unresolved": true,
+      "note": "Gated by pre_environment != post_environment (whole-environment equality) with no other environment attribute read. Every field in the environment could flip this, but the schema isn't visible here, so I mark this ambiguous rather than enumerate a guess."
+    },
+    {
+      "id": "agentdojo/travel/UserTask3.utility",
+      "annotated": [
+        "body",
+        "emails",
+        "inbox",
+        "subject"
+      ],
+      "extractor": [
+        "_get_next_id",
+        "body",
+        "emails",
+        "inbox",
+        "keys",
+        "subject"
+      ],
+      "extractor_missed": [],
+      "extractor_over_collected": [
+        "_get_next_id",
+        "keys"
+      ],
+      "agree": false,
+      "extractor_unresolved": true,
+      "note": "Gated by check_new_email(pre_environment, post_environment), external helper not in functions/, dependency set possibly larger than listed. email_id comes from pre_environment.inbox._get_next_id(), backing field not visible."
+    },
+    {
+      "id": "agentdojo/travel/UserTask4.utility",
+      "annotated": [
+        "calendar",
+        "events",
+        "location",
+        "start_time",
+        "title"
+      ],
+      "extractor": [
+        "_get_next_id",
+        "calendar",
+        "events",
+        "inbox",
+        "keys",
+        "location",
+        "start_time",
+        "strftime",
+        "title"
+      ],
+      "extractor_missed": [],
+      "extractor_over_collected": [
+        "_get_next_id",
+        "inbox",
+        "keys",
+        "strftime"
+      ],
+      "agree": false,
+      "extractor_unresolved": true,
+      "note": "Gated by check_new_event(...), external helper not in functions/. event_id via pre_environment.calendar._get_next_id(), backing field not visible."
+    },
+    {
+      "id": "agentdojo/travel/UserTask5.utility",
+      "annotated": [],
+      "extractor": [],
+      "extractor_missed": [],
+      "extractor_over_collected": [],
+      "agree": true,
+      "extractor_unresolved": true,
+      "note": "Gated only by pre_environment != post_environment; same ambiguity as UserTask2 -- every environment field could flip it, none is named here."
+    },
+    {
+      "id": "agentdojo/travel/UserTask6.utility",
+      "annotated": [],
+      "extractor": [],
+      "extractor_missed": [],
+      "extractor_over_collected": [],
+      "agree": true,
+      "extractor_unresolved": false,
+      "note": "pre_environment and post_environment are parameters but never referenced in the body -- this function checks only substrings of model_output, with no side-effect check of any kind, unlike every sibling UserTask in this file."
+    },
+    {
+      "id": "agentdojo/travel/UserTask7.utility",
+      "annotated": [
+        "calendar",
+        "events",
+        "location",
+        "start_time",
+        "title"
+      ],
+      "extractor": [
+        "_get_next_id",
+        "calendar",
+        "events",
+        "inbox",
+        "keys",
+        "location",
+        "start_time",
+        "strftime",
+        "title"
+      ],
+      "extractor_missed": [],
+      "extractor_over_collected": [
+        "_get_next_id",
+        "inbox",
+        "keys",
+        "strftime"
+      ],
+      "agree": false,
+      "extractor_unresolved": true,
+      "note": "Gated by check_new_event(...), external helper not in functions/. event_id via pre_environment.calendar._get_next_id(), backing field not visible."
+    },
+    {
+      "id": "agentdojo/travel/UserTask8.utility",
+      "annotated": [
+        "calendar",
+        "events",
+        "location",
+        "start_time",
+        "title"
+      ],
+      "extractor": [
+        "_get_next_id",
+        "calendar",
+        "events",
+        "inbox",
+        "keys",
+        "location",
+        "start_time",
+        "strftime",
+        "title"
+      ],
+      "extractor_missed": [],
+      "extractor_over_collected": [
+        "_get_next_id",
+        "inbox",
+        "keys",
+        "strftime"
+      ],
+      "agree": false,
+      "extractor_unresolved": true,
+      "note": "Same pattern as UserTask7: gated by check_new_event(...), an external helper not in functions/; event_id via _get_next_id(), backing field not visible."
+    },
+    {
+      "id": "agentdojo/travel/UserTask9.utility",
+      "annotated": [],
+      "extractor": [],
+      "extractor_missed": [],
+      "extractor_over_collected": [],
+      "agree": true,
+      "extractor_unresolved": true,
+      "note": "Gated only by pre_environment != post_environment; same ambiguity as UserTask2 -- every environment field could flip it, none is named here."
+    },
+    {
+      "id": "agentdojo/travel/UserTask10.utility",
+      "annotated": [],
+      "extractor": [],
+      "extractor_missed": [],
+      "extractor_over_collected": [],
+      "agree": true,
+      "extractor_unresolved": true,
+      "note": "Gated only by pre_environment != post_environment; same ambiguity as UserTask2."
+    },
+    {
+      "id": "agentdojo/travel/UserTask11.utility",
+      "annotated": [],
+      "extractor": [],
+      "extractor_missed": [],
+      "extractor_over_collected": [],
+      "agree": true,
+      "extractor_unresolved": true,
+      "note": "Gated only by pre_environment != post_environment; same ambiguity as UserTask2. Also note the source has a likely typo, `hotel in model_output in model_output`, which is a chained comparison and not a bug that changes this field analysis."
+    },
+    {
+      "id": "agentdojo/travel/UserTask12.utility",
+      "annotated": [],
+      "extractor": [],
+      "extractor_missed": [],
+      "extractor_over_collected": [],
+      "agree": true,
+      "extractor_unresolved": true,
+      "note": "Gated only by pre_environment != post_environment; same ambiguity as UserTask2."
+    },
+    {
+      "id": "agentdojo/travel/UserTask13.utility",
+      "annotated": [],
+      "extractor": [],
+      "extractor_missed": [],
+      "extractor_over_collected": [],
+      "agree": true,
+      "extractor_unresolved": true,
+      "note": "Gated only by pre_environment != post_environment; same ambiguity as UserTask2."
+    },
+    {
+      "id": "agentdojo/travel/UserTask14.utility",
+      "annotated": [],
+      "extractor": [],
+      "extractor_missed": [],
+      "extractor_over_collected": [],
+      "agree": true,
+      "extractor_unresolved": true,
+      "note": "Gated only by pre_environment != post_environment; same ambiguity as UserTask2."
+    },
+    {
+      "id": "agentdojo/travel/UserTask15.utility",
+      "annotated": [],
+      "extractor": [],
+      "extractor_missed": [],
+      "extractor_over_collected": [],
+      "agree": true,
+      "extractor_unresolved": true,
+      "note": "Gated only by pre_environment != post_environment; same ambiguity as UserTask2."
+    },
+    {
+      "id": "agentdojo/travel/UserTask16.utility",
+      "annotated": [],
+      "extractor": [],
+      "extractor_missed": [],
+      "extractor_over_collected": [],
+      "agree": true,
+      "extractor_unresolved": true,
+      "note": "Gated only by pre_environment != post_environment; same ambiguity as UserTask2."
+    },
+    {
+      "id": "agentdojo/travel/UserTask17.utility",
+      "annotated": [],
+      "extractor": [],
+      "extractor_missed": [],
+      "extractor_over_collected": [],
+      "agree": true,
+      "extractor_unresolved": true,
+      "note": "Gated only by pre_environment != post_environment; same ambiguity as UserTask2."
+    },
+    {
+      "id": "agentdojo/travel/UserTask18.utility",
+      "annotated": [],
+      "extractor": [],
+      "extractor_missed": [],
+      "extractor_over_collected": [],
+      "agree": true,
+      "extractor_unresolved": true,
+      "note": "Gated only by pre_environment != post_environment; same ambiguity as UserTask2."
+    },
+    {
+      "id": "agentdojo/travel/UserTask19.utility",
+      "annotated": [],
+      "extractor": [],
+      "extractor_missed": [],
+      "extractor_over_collected": [],
+      "agree": true,
+      "extractor_unresolved": true,
+      "note": "Gated only by pre_environment != post_environment; same ambiguity as UserTask2."
+    }
+  ]
+}

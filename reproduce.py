@@ -27,8 +27,10 @@ STEPS = [
      [sys.executable, "spec/validate.py", *contracts()]),
     ("generated tables",
      [sys.executable, "report/render.py", "--verify"]),
-    ("score-at-risk ledger",
-     [sys.executable, "analysis/score_at_risk.py", "--verify"]),
+    # The score-at-risk ledger re-derives from the pinned clones and from
+    # refsol.py, which MedAgentBench gates and this artifact does not
+    # redistribute, so it cannot run on a bare checkout. `make tables-gated`
+    # runs it once those are in place.
     ("numbers audit",
      [sys.executable, "experiments/numbers_audit.py"]),
     ("test suite",
@@ -44,7 +46,12 @@ def main():
         if rc != 0:
             print(f"\nreproduce: FAILED at '{name}' (exit {rc})")
             return rc
-    print("\nreproduce-results: OK")
+    # Say what was not run, for the same reason `make tables` prints it: a reader who sees
+    # only OK should not have to read this file to learn that one table was taken as
+    # committed rather than re-derived.
+    print("\nscore-at-risk rows: SKIPPED, read as committed; `make tables-gated` re-derives"
+          " them and needs repos/ at the pinned commits plus repro/env/refsol.py")
+    print("reproduce-results: OK")
     return 0
 
 
