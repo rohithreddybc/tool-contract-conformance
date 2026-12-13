@@ -107,9 +107,19 @@ in `report/disclosure_log.md` under a reporting rule fixed before any response w
 
 ## Citing this work
 
-A citation will be added here once the preprint is posted. Please cite the paper rather than
-this repository. The Zenodo deposit archives the artifact and is referenced from the paper's
-data availability statement; it is not the citation for the work.
+Please cite the paper. The preprint is at https://arxiv.org/abs/2609.37315. The paper was accepted at IEEE BigData 2026; the proceedings reference will replace this entry once it appears.
+
+```bibtex
+@misc{bellibatlu2026contracts,
+  title         = {Do Agent Benchmarks Do What They Say? An Executable-Contract Audit of Tool-Using Agent Environments},
+  author        = {Bellibatlu, Rohith Reddy and Wang, Zichong and Zhang, Wenbin},
+  year          = {2026},
+  eprint        = {2609.37315},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SE},
+  doi           = {10.48550/arXiv.2609.37315}
+}
+```
 
 ## License
 

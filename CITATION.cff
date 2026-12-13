@@ -20,3 +20,17 @@ keywords:
   - conformance testing
   - benchmark validity
   - mutation testing
+preferred-citation:
+  type: article
+  title: "Do Agent Benchmarks Do What They Say? An Executable-Contract Audit of Tool-Using Agent Environments"
+  authors:
+    - family-names: Bellibatlu
+      given-names: Rohith Reddy
+      orcid: "https://orcid.org/0009-0003-6083-0364"
+    - family-names: Wang
+      given-names: Zichong
+    - family-names: Zhang
+      given-names: Wenbin
+  journal: "arXiv preprint arXiv:2609.37315"
+  year: 2026
+  doi: "10.48550/arXiv.2609.37315"
