@@ -1,5 +1,7 @@
 # Executable Tool-Contract Conformance Testing for Agentic Benchmarks
 
+**Accepted at IEEE BigData 2026** (Intelligent Data Mining special session). Paper: [arXiv:2609.37315](https://arxiv.org/abs/2609.37315).
+
 Replication artifact for an audit of the tool layer in four agentic benchmarks: tau2-bench,
 AgentDojo, MM-ToolSandbox, and MedAgentBench.
 
