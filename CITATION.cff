@@ -29,6 +29,8 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0003-6083-0364"
     - family-names: Wang
       given-names: Zichong
+    - family-names: Pan
+      given-names: Anyu
     - family-names: Zhang
       given-names: Wenbin
   journal: "arXiv preprint arXiv:2609.37315"

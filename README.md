@@ -114,7 +114,7 @@ Please cite the paper. The preprint is at https://arxiv.org/abs/2609.37315. The 
 ```bibtex
 @misc{bellibatlu2026contracts,
   title         = {Do Agent Benchmarks Do What They Say? An Executable-Contract Audit of Tool-Using Agent Environments},
-  author        = {Bellibatlu, Rohith Reddy and Wang, Zichong and Zhang, Wenbin},
+  author        = {Bellibatlu, Rohith Reddy and Wang, Zichong and Pan, Anyu and Zhang, Wenbin},
   year          = {2026},
   eprint        = {2609.37315},
   archivePrefix = {arXiv},
