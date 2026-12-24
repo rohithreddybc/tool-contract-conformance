@@ -46,8 +46,8 @@ history can support and which it cannot.
 
 ## Reproducing the results
 
-The default path runs from a bare checkout. No network access, no API keys, and no model calls
-are required at any point.
+The default path needs three Python packages: `pip install -r requirements.txt`. After that it
+runs from a bare checkout, with no network access, no API keys, and no model calls.
 
 ```bash
 make reproduce-results
